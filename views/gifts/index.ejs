@@ -1,0 +1,153 @@
+
+<%- include('../partials/header', {
+    title: 'Gift Planner',
+    active: 'gifts'
+}) %>
+
+<main class="dd">
+
+    <!-- Page heading -->
+    <section class="hero">
+        <h1>My Gift Planner</h1>
+        <p>A little Christmas magic, planned with love.</p>
+    </section>
+
+    <!-- Budget overview -->
+    <section class="paper budget-panel">
+
+        <h2>Christmas Budget</h2>
+
+        <div class="budget-stats">
+
+            <div>
+                <small>Total Budget</small>
+                <h2><%= budget.toLocaleString('en-US') %> ₸</h2>
+            </div>
+
+            <div>
+                <small>Planned Expenses</small>
+                <h2><%= totalExpenses.toLocaleString('en-US') %> ₸</h2>
+            </div>
+
+            <div>
+                <small>Remaining</small>
+                <h2><%= remaining.toLocaleString('en-US') %> ₸</h2>
+            </div>
+
+        </div>
+
+        <div class="budget-progress">
+
+            <div class="progress-info">
+                <span>Budget used</span>
+                <b><%= percentage %>%</b>
+            </div>
+
+            <div class="progress-track">
+                <div
+                    class="progress-fill"
+                    style="width: <%= percentage %>%">
+                </div>
+            </div>
+
+        </div>
+
+        <form action="/budget" method="POST" class="budget-form">
+            <label>
+                Set your total budget
+                <input
+                    type="number"
+                    name="total"
+                    min="0"
+                    step="0.01"
+                    value="<%= budget %>"
+                    required
+                >
+            </label>
+
+            <button type="submit" class="dd-btn">
+                Update Budget
+            </button>
+        </form>
+
+    </section>
+
+    <!-- Gifts heading -->
+    <div class="line gifts-heading">
+        <div>
+            <h2>My Gifts</h2>
+            <p>All your Christmas surprises in one place.</p>
+        </div>
+
+        <a href="/gifts/new" class="dd-btn">+ Add Gift</a>
+    </div>
+
+    <!-- Gift list -->
+    <% if (gifts.length > 0) { %>
+
+        <p class="count">
+            <%= gifts.length %> gifts planned
+        </p>
+
+        <div class="cards">
+
+            <% for (const gift of gifts) { %>
+
+                <a class="card" href="/gifts/<%= gift._id %>">
+
+                    <div class="photo">
+
+                        <% if (gift.imagePath || gift.imageUrl) { %>
+
+                            <img
+                                src="<%= gift.imagePath || gift.imageUrl %>"
+                                alt="<%= gift.title %>"
+                                referrerpolicy="no-referrer"
+                                onerror="this.remove()"
+                            >
+
+                        <% } %>
+
+                    </div>
+
+                    <div class="caption">
+
+                        <small>
+                            <%= gift.recipient ? gift.recipient.name : 'No recipient' %>
+                        </small>
+
+                        <h2><%= gift.title %></h2>
+
+                        <div class="line">
+
+                            <b>
+                                <%= gift.price.toLocaleString('en-US') %> ₸
+                            </b>
+
+                            <span class="tag status-<%= gift.status.toLowerCase() %>">
+                                <%= gift.status %>
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </a>
+
+            <% } %>
+
+        </div>
+
+    <% } else { %>
+
+        <section class="empty">
+            <h2>No gifts planned yet</h2>
+            <p>Start creating your Christmas gift list!</p>
+            <a href="/gifts/new" class="dd-btn">Add Your First Gift</a>
+        </section>
+
+    <% } %>
+
+</main>
+
+<%- include('../partials/footer') %>

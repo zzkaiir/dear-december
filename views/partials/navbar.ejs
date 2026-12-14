@@ -1,3 +1,4 @@
+
 <header class="dd-bar">
 
     <a class="dd-logo" href="/wishes">
@@ -23,8 +24,18 @@
 
     </nav>
 
-    <a class="dd-btn" href="/wishes/new">
-        + Add Wish
-    </a>
+    <% if (active === 'wishes') { %>
+
+        <a class="dd-btn" href="/wishes/new">
+            + Add Wish
+        </a>
+
+    <% } else if (active === 'gifts') { %>
+
+        <a class="dd-btn" href="/gifts/new">
+            + Add Gift
+        </a>
+
+    <% } %>
 
 </header>

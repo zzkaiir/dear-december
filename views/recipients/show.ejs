@@ -1,0 +1,52 @@
+
+<%- include('../partials/header', {
+    title: 'Recipient Details',
+    active: 'gifts'
+}) %>
+
+<main class="dd narrow">
+
+    <section class="hero">
+        <h1><%= recipient.name %></h1>
+        <p>Christmas recipient details</p>
+    </section>
+
+    <section class="paper detail">
+
+        <p>
+            <strong>Name:</strong>
+            <%= recipient.name %>
+        </p>
+
+        <p>
+            <strong>Added:</strong>
+            <%= recipient.createdAt.toLocaleDateString() %>
+        </p>
+
+        <div class="actions">
+
+            <a href="/recipients/<%= recipient._id %>/edit" class="dd-btn">
+                Edit Recipient
+            </a>
+
+            <form
+                action="/recipients/<%= recipient._id %>/delete"
+                method="POST"
+                onsubmit="return confirm('Are you sure you want to delete this recipient?')"
+            >
+                <button type="submit" class="dd-btn">
+                    Delete Recipient
+                </button>
+            </form>
+
+            <a href="/recipients" class="dd-btn">
+                Back to Recipients
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<%- include('../partials/footer') %>

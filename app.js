@@ -6,6 +6,7 @@ const connectDB = require('./config/db');
 
 const giftRoutes = require('./routes/giftRoutes');
 const recipientRoutes = require('./routes/recipientRoutes');
+const budgetRoutes = require('./routes/budgetRoutes');
 
 const app = express();
 
@@ -18,6 +19,7 @@ app.use(express.static('public'));
 // Application routes
 app.use('/gifts', giftRoutes);
 app.use('/recipients', recipientRoutes);
+app.use('/budget', budgetRoutes);
 app.use('/wishes', require('./routes/wishRoutes'));
 app.use('/collections', require('./routes/collectionRoutes'));
 
@@ -26,6 +28,7 @@ app.get('/', (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
+
 // Handle unknown routes
 app.use((req, res) => {
     res.status(404).render('404');

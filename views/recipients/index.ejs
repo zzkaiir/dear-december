@@ -1,0 +1,63 @@
+
+<%- include('../partials/header', {
+    title: 'Recipients',
+    active: 'gifts'
+}) %>
+
+<main class="dd">
+
+    <section class="hero">
+        <h1>My Recipients</h1>
+        <p>People who make Christmas special.</p>
+    </section>
+
+    <div class="line gifts-heading">
+        <div>
+            <h2>Gift Recipients</h2>
+            <p>Manage the people you are preparing gifts for.</p>
+        </div>
+
+        <a href="/recipients/new" class="dd-btn">
+            + Add Recipient
+        </a>
+    </div>
+
+    <% if (recipients.length > 0) { %>
+
+        <p class="count">
+            <%= recipients.length %> recipients
+        </p>
+
+        <div class="cards">
+
+            <% for (const recipient of recipients) { %>
+
+                <a class="card" href="/recipients/<%= recipient._id %>">
+
+                    <div class="caption">
+                        <small>Christmas recipient</small>
+                        <h2><%= recipient.name %></h2>
+                    </div>
+
+                </a>
+
+            <% } %>
+
+        </div>
+
+    <% } else { %>
+
+        <section class="empty">
+            <h2>No recipients yet</h2>
+            <p>Add people you want to prepare Christmas gifts for.</p>
+
+            <a href="/recipients/new" class="dd-btn">
+                Add Your First Recipient
+            </a>
+        </section>
+
+    <% } %>
+
+</main>
+
+<%- include('../partials/footer') %>

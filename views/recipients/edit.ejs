@@ -1,0 +1,48 @@
+
+<%- include('../partials/header', {
+    title: 'Edit Recipient',
+    active: 'gifts'
+}) %>
+
+<main class="dd narrow">
+
+    <section class="hero">
+        <h1>Edit Recipient</h1>
+        <p>Update recipient information.</p>
+    </section>
+
+    <form
+        action="/recipients/<%= recipient._id %>/edit"
+        method="POST"
+        class="paper"
+    >
+
+        <label>
+            Recipient Name
+            <input
+                type="text"
+                name="name"
+                value="<%= recipient.name %>"
+                minlength="2"
+                maxlength="50"
+                required
+            >
+        </label>
+
+        <div class="actions">
+
+            <button type="submit" class="dd-btn">
+                Save Changes
+            </button>
+
+            <a href="/recipients/<%= recipient._id %>">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</main>
+
+<%- include('../partials/footer') %>

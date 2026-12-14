@@ -1,0 +1,69 @@
+
+<%- include('../partials/header', {
+    title: 'Gift Details',
+    active: 'gifts'
+}) %>
+
+<main class="dd narrow">
+
+    <section class="hero">
+        <h1><%= gift.title %></h1>
+        <p>Gift details</p>
+    </section>
+
+    <section class="paper detail">
+
+        <% if (gift.imagePath || gift.imageUrl) { %>
+            <div class="photo">
+                <img
+                    src="<%= gift.imagePath || gift.imageUrl %>"
+                    alt="<%= gift.title %>"
+                    referrerpolicy="no-referrer"
+                    onerror="this.remove()"
+                >
+            </div>
+        <% } %>
+
+        <p><strong>Price:</strong>
+            <%= gift.price.toLocaleString('en-US') %> ₸
+        </p>
+
+        <p><strong>Recipient:</strong>
+            <%= gift.recipient ? gift.recipient.name : 'No recipient' %>
+        </p>
+
+        <p><strong>Status:</strong>
+            <%= gift.status %>
+        </p>
+
+        <p><strong>Created:</strong>
+            <%= gift.createdAt.toLocaleDateString() %>
+        </p>
+
+        <div class="actions">
+
+            <a href="/gifts/<%= gift._id %>/edit" class="dd-btn">
+                Edit Gift
+             </a>
+
+            <form
+                action="/gifts/<%= gift._id %>/delete"
+                method="POST"
+                onsubmit="return confirm('Are you sure you want to delete this gift?')"
+            >
+                <button type="submit" class="dd-btn">
+                    Delete Gift
+                </button>
+            </form>
+
+            <a href="/gifts" class="dd-btn">
+                Back to Gift Planner
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<%- include('../partials/footer') %>

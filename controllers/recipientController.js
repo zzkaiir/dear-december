@@ -8,8 +8,14 @@ const getAllRecipients = async (req, res) => {
         const recipients = await Recipient.find().sort({ name: 1 });
         res.status(200).render('recipients/index', { recipients });
     } catch (error) {
+        console.error(error);
         res.status(500).send('Error loading recipients');
     }
+};
+
+// Open Add Recipient form
+const getNewRecipientForm = (req, res) => {
+    res.render('recipients/new');
 };
 
 // Get one recipient
@@ -27,7 +33,28 @@ const getRecipientById = async (req, res) => {
 
         res.status(200).render('recipients/show', { recipient });
     } catch (error) {
+        console.error(error);
         res.status(500).send('Error loading recipient');
+    }
+};
+
+// Open Edit Recipient form
+const getEditRecipientForm = async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).send('Invalid recipient ID');
+        }
+
+        const recipient = await Recipient.findById(req.params.id);
+
+        if (!recipient) {
+            return res.status(404).send('Recipient not found');
+        }
+
+        res.render('recipients/edit', { recipient });
+    } catch (error) {
+        console.error(error);
+        res.status(500).send('Error loading edit form');
     }
 };
 
@@ -40,6 +67,7 @@ const createRecipient = async (req, res) => {
 
         res.redirect('/recipients');
     } catch (error) {
+        console.error(error);
         res.status(400).send('Error creating recipient');
     }
 };
@@ -65,6 +93,7 @@ const updateRecipient = async (req, res) => {
 
         res.redirect('/recipients');
     } catch (error) {
+        console.error(error);
         res.status(400).send('Error updating recipient');
     }
 };
@@ -84,13 +113,16 @@ const deleteRecipient = async (req, res) => {
 
         res.redirect('/recipients');
     } catch (error) {
+        console.error(error);
         res.status(500).send('Error deleting recipient');
     }
 };
 
 module.exports = {
     getAllRecipients,
+    getNewRecipientForm,
     getRecipientById,
+    getEditRecipientForm,
     createRecipient,
     updateRecipient,
     deleteRecipient
