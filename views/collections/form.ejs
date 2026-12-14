@@ -1,0 +1,61 @@
+<%- include('../partials/header', {
+    title: heading,
+    active: 'collections'
+}) %>
+
+<main class="dd narrow">
+
+    <h1><%= heading %></h1>
+
+    <%- include('../partials/errors') %>
+
+    <form class="paper"
+          method="POST"
+          action="<%= action %>">
+
+        <label>
+
+            Collection Title
+
+            <input
+                type="text"
+                name="title"
+                placeholder="Winter essentials"
+                value="<%= collection.title %>"
+                minlength="2"
+                maxlength="100"
+                required
+            >
+
+        </label>
+
+        <label>
+
+            Description (optional)
+
+            <textarea
+                name="description"
+                maxlength="500"
+                rows="4"
+                placeholder="Describe your collection..."
+            ><%= collection.description %></textarea>
+
+        </label>
+
+        <div class="actions">
+
+            <button type="submit" class="dd-btn">
+                Save Collection
+            </button>
+
+            <a href="/collections">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</main>
+
+<%- include('../partials/footer') %>

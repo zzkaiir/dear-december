@@ -1,0 +1,185 @@
+<%- include('../partials/header', {
+    title: heading,
+    active: 'wishes'
+}) %>
+
+<main class="dd narrow">
+
+    <h1><%= heading %></h1>
+
+    <%- include('../partials/errors') %>
+
+    <form class="paper"
+          action="<%= action %>"
+          method="POST">
+
+        <!-- Wish title -->
+
+        <label>
+
+            Wish Title
+
+            <input
+                type="text"
+                name="title"
+                value="<%= wish.title %>"
+                placeholder="A red cashmere scarf"
+                minlength="2"
+                maxlength="100"
+                required
+            >
+
+        </label>
+
+        <!-- Price and priority -->
+
+        <div class="pair">
+
+            <label>
+
+                Price (₸)
+
+                <input
+                    type="number"
+                    name="price"
+                    value="<%= wish.price %>"
+                    placeholder="25000"
+                    min="0"
+                    step="0.01"
+                    required
+                >
+
+            </label>
+
+            <label>
+
+                Priority
+
+                <select name="priority">
+
+                    <option value="1"
+                        <%= Number(wish.priority) === 1 ? 'selected' : '' %>>
+                        High
+                    </option>
+
+                    <option value="2"
+                        <%= Number(wish.priority || 2) === 2 ? 'selected' : '' %>>
+                        Medium
+                    </option>
+
+                    <option value="3"
+                        <%= Number(wish.priority) === 3 ? 'selected' : '' %>>
+                        Low
+                    </option>
+
+                </select>
+
+            </label>
+
+        </div>
+
+        <!-- Category and collection -->
+
+        <div class="pair">
+
+            <label>
+
+                Category
+
+                <select name="category" required>
+
+                    <option value="">
+                        Choose a category
+                    </option>
+
+                    <% for (const item of categories) { %>
+
+                        <option
+                            value="<%= item %>"
+                            <%= item === wish.category ? 'selected' : '' %>
+                        >
+                            <%= item %>
+                        </option>
+
+                    <% } %>
+
+                </select>
+
+            </label>
+
+            <label>
+
+                Collection
+
+                <select name="collectionId">
+
+                    <option value="">
+                        No collection
+                    </option>
+
+                    <% for (const item of collections) { %>
+
+                        <option
+                            value="<%= item._id %>"
+                            <%= String(wish.collectionId) === String(item._id) ? 'selected' : '' %>
+                        >
+                            <%= item.title %>
+                        </option>
+
+                    <% } %>
+
+                </select>
+
+            </label>
+
+        </div>
+
+        <!-- Image URL -->
+
+        <label>
+
+            Photo URL (optional)
+
+            <input
+                type="url"
+                name="imageUrl"
+                value="<%= wish.imageUrl %>"
+                placeholder="https://..."
+            >
+
+        </label>
+
+        <!-- Description -->
+
+        <label>
+
+            Description (optional)
+
+            <textarea
+                name="description"
+                maxlength="500"
+                rows="4"
+                placeholder="Write something about your wish..."
+            ><%= wish.description %></textarea>
+
+        </label>
+
+        <!-- Buttons -->
+
+        <div class="actions">
+
+            <button type="submit" class="dd-btn">
+                Save Wish
+            </button>
+
+            <a href="/wishes">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</main>
+
+<%- include('../partials/footer') %>

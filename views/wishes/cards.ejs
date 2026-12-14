@@ -1,0 +1,41 @@
+<div class="cards">
+
+    <% for (const wish of wishes) { %>
+
+        <a class="card"
+           href="/wishes/<%= wish._id %>">
+
+            <%- include('photo', { wish }) %>
+
+            <div class="caption">
+
+                <small>
+                    <%= wish.category %>
+                </small>
+
+                <h2>
+                    <%= wish.title %>
+                </h2>
+
+                <div class="line">
+
+                    <b>
+                        <%= wish.price.toLocaleString('en-US') %> ₸
+                    </b>
+
+                    <span class="tag p<%= wish.priority %>">
+
+                        <%= ['High', 'Medium', 'Low'][wish.priority - 1] %>
+                        priority
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </a>
+
+    <% } %>
+
+</div>

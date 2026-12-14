@@ -1,0 +1,14 @@
+<div class="photo">
+
+    <% if (wish.imagePath || wish.imageUrl) { %>
+
+        <img
+            src="<%= wish.imagePath || wish.imageUrl %>"
+            alt="<%= wish.title %>"
+            referrerpolicy="no-referrer"
+            onerror="this.remove()"
+        >
+
+    <% } %>
+
+</div>

@@ -1,0 +1,61 @@
+<%- include('../partials/header', {
+    title: collection.title,
+    active: 'collections'
+}) %>
+
+<main class="dd">
+
+    <a href="/collections">
+        ← Back to Collections
+    </a>
+
+    <section class="empty">
+
+        <h1><%= collection.title %></h1>
+
+        <p><%= collection.description %></p>
+
+        <div class="actions">
+
+            <a class="dd-btn"
+               href="/collections/<%= collection._id %>/edit">
+
+                Edit Collection
+
+            </a>
+
+            <form
+                method="POST"
+                action="/collections/<%= collection._id %>/delete"
+                onsubmit="return confirm('Delete this collection? Your wishes will stay in My Wishlist.')"
+            >
+
+                <button type="submit" class="remove">
+                    Delete
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <% if (wishes.length > 0) { %>
+
+        <%- include('../wishes/cards') %>
+
+    <% } else { %>
+
+        <p class="empty">
+
+            No wishes yet.
+            Choose this collection when adding
+            or editing a wish.
+
+        </p>
+
+    <% } %>
+
+</main>
+
+<%- include('../partials/footer') %>

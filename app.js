@@ -18,12 +18,18 @@ app.use(express.static('public'));
 // Application routes
 app.use('/gifts', giftRoutes);
 app.use('/recipients', recipientRoutes);
+app.use('/wishes', require('./routes/wishRoutes'));
+app.use('/collections', require('./routes/collectionRoutes'));
 
 app.get('/', (req, res) => {
     res.send('Dear December is running!');
 });
 
 const PORT = process.env.PORT || 3000;
+// Handle unknown routes
+app.use((req, res) => {
+    res.status(404).render('404');
+});
 
 const startServer = async () => {
     await connectDB();

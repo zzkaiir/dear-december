@@ -1,0 +1,88 @@
+<%- include('../partials/header', {
+    title: wish.title,
+    active: 'wishes'
+}) %>
+
+<main class="dd">
+
+    <a href="/wishes">
+        ← Back to My Wishlist
+    </a>
+
+    <article class="detail">
+
+        <!-- Wish image -->
+
+        <%- include('photo') %>
+
+        <!-- Wish information -->
+
+        <div>
+
+            <small>
+
+                <%= wish.category %>
+
+                ·
+
+                <%= ['High', 'Medium', 'Low'][wish.priority - 1] %>
+                priority
+
+            </small>
+
+            <h1>
+                <%= wish.title %>
+            </h1>
+
+            <h2>
+                <%= wish.price.toLocaleString('en-US') %> ₸
+            </h2>
+
+            <p>
+                <%= wish.description %>
+            </p>
+
+            <!-- Related collection -->
+
+            <% if (wish.collectionId) { %>
+
+                <a href="/collections/<%= wish.collectionId._id %>">
+
+                    <%= wish.collectionId.title %> →
+
+                </a>
+
+            <% } %>
+
+            <!-- Edit and delete buttons -->
+
+            <div class="actions">
+
+                <a class="dd-btn"
+                   href="/wishes/<%= wish._id %>/edit">
+
+                    Edit Wish
+
+                </a>
+
+                <form
+                    method="POST"
+                    action="/wishes/<%= wish._id %>/delete"
+                    onsubmit="return confirm('Delete this wish?')"
+                >
+
+                    <button type="submit" class="remove">
+                        Delete
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </article>
+
+</main>
+
+<%- include('../partials/footer') %>

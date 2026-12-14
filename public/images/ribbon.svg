@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+
+    <defs>
+
+        <linearGradient id="silk" x2=".25" y2="1">
+
+            <stop stop-color="#a70820"></stop>
+
+            <stop offset=".28" stop-color="#ffb0a0"></stop>
+
+            <stop offset=".53" stop-color="#cc2435"></stop>
+
+            <stop offset="1" stop-color="#7e0013"></stop>
+
+        </linearGradient>
+
+        <g id="half" fill="url(#silk)" stroke="#a90b1e" stroke-width=".65">
+
+            <path fill-rule="evenodd" d="M119 58Q63 -12 47 33Q27 94 119 65Z
+                M109 58Q47 72 50 48Q54 26 109 58"></path>
+
+            <path d="M118 59C87 81 104 130 20 131
+                L37 135L27 144C105 143 98 83 122 64Z"></path>
+
+            <path d="M113 65Q81 88 78 110Q90 86 114 69" fill="none"></path>
+
+        </g>
+
+    </defs>
+
+    <use href="#half"></use>
+
+    <use href="#half" transform="translate(240 0) scale(-1 1)"></use>
+
+    <rect fill="url(#silk)" x="110" y="51" width="20" height="21" rx="6"></rect>
+
+    <path fill="#a50c22" d="M21 63l2 14 12 2-12 2-2 14-2-14-12-2
+        12-2zm170 41 2 9 8 2-8 1-2 10-2-10-8-1 8-2z"></path>
+
+</svg>

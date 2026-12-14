@@ -1,0 +1,225 @@
+<%- include('../partials/header', {
+    title: 'My Wishlist',
+    active: 'wishes'
+}) %>
+
+<main class="dd">
+
+    <!-- Page heading -->
+
+    <section class="hero">
+
+        <h1>My Christmas Wishlist</h1>
+
+        <p>
+            ✧ Little things I’m dreaming of this winter ✧
+        </p>
+
+    </section>
+
+    <!-- Search and filters -->
+
+    <form class="filters"
+          action="/wishes"
+          method="GET">
+
+        <!-- Search -->
+
+        <label>
+
+            Search
+
+            <input
+                type="search"
+                name="q"
+                value="<%= search %>"
+                maxlength="100"
+                placeholder="Search wishes..."
+            >
+
+        </label>
+
+        <!-- Category filter -->
+
+        <label>
+
+            Category
+
+            <select name="category">
+
+                <option value="">
+                    All categories
+                </option>
+
+                <% for (const item of categories) { %>
+
+                    <option
+                        value="<%= item %>"
+                        <%= category === item ? 'selected' : '' %>
+                    >
+                        <%= item %>
+                    </option>
+
+                <% } %>
+
+            </select>
+
+        </label>
+
+        <!-- Priority filter -->
+
+        <label>
+
+            Priority
+
+            <select name="priority">
+
+                <option value="">
+                    All priorities
+                </option>
+
+                <option value="1"
+                    <%= Number(priority) === 1 ? 'selected' : '' %>>
+                    High
+                </option>
+
+                <option value="2"
+                    <%= Number(priority) === 2 ? 'selected' : '' %>>
+                    Medium
+                </option>
+
+                <option value="3"
+                    <%= Number(priority) === 3 ? 'selected' : '' %>>
+                    Low
+                </option>
+
+            </select>
+
+        </label>
+
+        <!-- Sorting -->
+
+        <label>
+
+            Sort by
+
+            <select name="sort">
+
+                <option value="newest"
+                    <%= sort === 'newest' ? 'selected' : '' %>>
+                    Newest first
+                </option>
+
+                <option value="priority"
+                    <%= sort === 'priority' ? 'selected' : '' %>>
+                    High priority first
+                </option>
+
+                <option value="cheap"
+                    <%= sort === 'cheap' ? 'selected' : '' %>>
+                    Price: Low to High
+                </option>
+
+                <option value="expensive"
+                    <%= sort === 'expensive' ? 'selected' : '' %>>
+                    Price: High to Low
+                </option>
+
+                <option value="title"
+                    <%= sort === 'title' ? 'selected' : '' %>>
+                    Title A-Z
+                </option>
+
+            </select>
+
+        </label>
+
+        <button type="submit" class="dd-btn">
+            Apply
+        </button>
+
+        <a href="/wishes">
+            Reset
+        </a>
+
+    </form>
+
+    <!-- Display wishes -->
+
+    <% if (total > 0) { %>
+
+        <p class="count">
+
+            <%= total %>
+            <%= total === 1 ? 'wish' : 'wishes' %>
+
+        </p>
+
+        <%- include('cards') %>
+
+        <!-- Pagination -->
+
+        <% if (pages > 1) { %>
+
+            <nav class="pager" aria-label="Pages">
+
+                <% if (page > 1) { %>
+
+                    <a href="<%= pageLink %><%= page - 1 %>">
+                        ← Previous
+                    </a>
+
+                <% } %>
+
+                <span>
+                    Page <%= page %> of <%= pages %>
+                </span>
+
+                <% if (page < pages) { %>
+
+                    <a href="<%= pageLink %><%= page + 1 %>">
+                        Next →
+                    </a>
+
+                <% } %>
+
+            </nav>
+
+        <% } %>
+
+    <% } else { %>
+
+        <!-- Empty wishlist -->
+
+        <section class="empty">
+
+            <% if (search || category || priority) { %>
+
+                <h2>No matching wishes</h2>
+
+                <a href="/wishes">
+                    Clear filters
+                </a>
+
+            <% } else { %>
+
+                <h2>What’s on your list?</h2>
+
+                <p>
+                    Save a gift idea, its price and a photo
+                    to start your collection.
+                </p>
+
+                <a class="dd-btn" href="/wishes/new">
+                    Add your first wish
+                </a>
+
+            <% } %>
+
+        </section>
+
+    <% } %>
+
+</main>
+
+<%- include('../partials/footer') %>

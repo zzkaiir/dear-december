@@ -1,0 +1,48 @@
+<%- include('../partials/header', {
+    title: 'Collections',
+    active: 'collections'
+}) %>
+
+<main class="dd">
+
+    <section class="hero">
+
+        <h1>My Collections</h1>
+
+        <a class="dd-btn" href="/collections/new">
+            + New Collection
+        </a>
+
+    </section>
+
+    <% if (collections.length === 0) { %>
+
+        <p class="empty">
+            Start with a collection for winter essentials
+            or Christmas morning.
+        </p>
+
+    <% } %>
+
+    <div class="cards">
+
+        <% for (const item of collections) { %>
+
+            <a class="card note"
+               href="/collections/<%= item._id %>">
+
+                <h2><%= item.title %></h2>
+
+                <p><%= item.description %></p>
+
+                Open collection →
+
+            </a>
+
+        <% } %>
+
+    </div>
+
+</main>
+
+<%- include('../partials/footer') %>

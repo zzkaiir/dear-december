@@ -1,0 +1,30 @@
+<header class="dd-bar">
+
+    <a class="dd-logo" href="/wishes">
+        Dear December <span>✧</span>
+    </a>
+
+    <nav aria-label="Main">
+
+        <a href="/wishes"
+           <%= active === 'wishes' ? 'aria-current=page' : '' %>>
+            My Wishlist
+        </a>
+
+        <a href="/collections"
+           <%= active === 'collections' ? 'aria-current=page' : '' %>>
+            Collections
+        </a>
+
+        <a href="/gifts"
+           <%= active === 'gifts' ? 'aria-current=page' : '' %>>
+            Gift Planner
+        </a>
+
+    </nav>
+
+    <a class="dd-btn" href="/wishes/new">
+        + Add Wish
+    </a>
+
+</header>

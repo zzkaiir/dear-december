@@ -1,0 +1,473 @@
+/* Main colors */
+
+:root {
+    --wine: #8c071e;
+    --cream: #fff8ef;
+    --blush: #fbe3df;
+    --border: #e8beb6;
+}
+
+/* General settings */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--wine);
+    font-family: Georgia, serif;
+    font-size: 18px;
+}
+
+.dd-bar,
+.dd,
+.dd-foot {
+    width: min(94%, 1380px);
+    margin: auto;
+}
+
+.dd {
+    min-height: 72vh;
+    padding: 34px 0;
+    overflow-wrap: anywhere;
+}
+
+.dd h1,
+.dd h2 {
+    font-weight: 400;
+    margin: 12px 0;
+}
+
+.dd h1 {
+    font-size: clamp(36px, 4vw, 60px);
+    font-style: italic;
+}
+
+.dd p {
+    line-height: 1.55;
+}
+
+.dd a,
+.dd-bar a {
+    color: inherit;
+    text-underline-offset: 5px;
+}
+/* Navigation */
+
+.dd-bar,
+.dd-bar nav,
+.dd .line,
+.dd .actions,
+.dd .pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.dd-bar {
+    padding: 18px 0;
+    position: relative;
+}
+
+.dd-bar::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -6px;
+    height: 9px;
+
+    background: radial-gradient(
+        17px 9px at 50% 0,
+        transparent 89%,
+        #b94850 92%,
+        transparent 100%
+    ) 0 0 / 34px 9px;
+}
+
+.dd-bar nav {
+    gap: clamp(16px, 3vw, 52px);
+}
+
+.dd-bar a {
+    text-decoration: none;
+}
+
+.dd-bar nav a:hover,
+.dd-bar [aria-current] {
+    text-decoration: underline;
+}
+
+.dd-logo {
+    font-family: 'Snell Roundhand',
+                 'Apple Chancery',
+                 Georgia, serif;
+    font-size: 32px;
+    font-style: italic;
+}
+
+/* Buttons */
+
+.dd-btn,
+.dd-bar .dd-btn,
+.dd .dd-btn {
+    display: inline-block;
+    border: 1px solid var(--wine);
+    border-radius: 30px;
+    background: var(--wine);
+    padding: 11px 23px;
+    color: white;
+    text-decoration: none;
+    font: 17px Georgia, serif;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.dd-btn:hover,
+.dd .dd-btn:hover {
+    background: #630014;
+}
+
+.dd .remove {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+/* Christmas heading */
+
+.dd .hero {
+    background:
+        url('/images/ribbon.svg') left center,
+        url('/images/ribbon.svg') right center;
+
+    background-repeat: no-repeat;
+    background-size: 18% auto;
+    text-align: center;
+    padding: 14px 16% 30px;
+}
+
+.dd .hero h1 {
+    font-size: clamp(40px, 6.2vw, 94px);
+    letter-spacing: -0.045em;
+}
+
+.dd .hero p {
+    font-style: italic;
+    font-size: clamp(18px, 2vw, 26px);
+    margin: 4px 0;
+}
+/* Search and filters */
+
+.dd .filters,
+.dd .pair {
+    display: grid;
+    gap: 14px;
+    align-items: end;
+}
+
+.dd .filters {
+    grid-template-columns:
+        1.6fr 1fr 1fr 1.15fr auto auto;
+
+    padding: 18px 22px;
+    background: #fcece6;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+}
+
+.dd .filters a {
+    padding-bottom: 13px;
+    font-size: 16px;
+}
+
+.dd label {
+    display: grid;
+    min-width: 0;
+    gap: 7px;
+    font: 600 14px Arial, sans-serif;
+}
+
+.dd input,
+.dd select,
+.dd textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 13px;
+    border: 1px solid #cc978f;
+    border-radius: 12px;
+    background: #fffcf8;
+    color: #561626;
+    font: 16px Georgia, serif;
+}
+
+.dd input:focus,
+.dd select:focus,
+.dd textarea:focus {
+    outline: 2px solid var(--wine);
+    outline-offset: 2px;
+}
+
+.dd textarea {
+    resize: vertical;
+}
+
+.dd .count {
+    margin: 22px 0 10px;
+}
+/* Wishlist cards */
+
+.dd .cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.dd .card,
+.dd .paper,
+.dd .empty {
+    background: #fffdf8;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+.dd .card {
+    text-decoration: none;
+    transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.dd .card:hover {
+    box-shadow: 0 6px 22px #800a171c;
+    border-color: #bd6f73;
+    transform: translateY(-4px);
+}
+
+/* Wish images */
+
+.dd .photo {
+    aspect-ratio: 1.12;
+
+    background:
+        url('/images/ribbon.svg') center/62% no-repeat,
+        repeating-linear-gradient(
+            45deg,
+            #f8e5de 0 10px,
+            #ffefe9 10px 20px
+        );
+}
+
+.dd .card:nth-child(even) .photo {
+    background-color: #fff0ca;
+    background-blend-mode: normal, multiply;
+}
+
+.dd .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.dd .caption {
+    padding: 18px;
+}
+
+.dd .card h2 {
+    font-size: 23px;
+}
+
+.dd small,
+.dd-foot {
+    font: 12px Arial, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+}
+
+/* Priority labels */
+
+.dd .tag {
+    background: var(--blush);
+    border-radius: 16px;
+    padding: 6px 10px;
+    font-size: 14px;
+}
+
+.dd .p2 {
+    background: #fceaca;
+}
+
+.dd .p3 {
+    background: #e4ecdc;
+    color: #294733;
+}
+/* Collection cards */
+
+.dd .note {
+    padding: 90px 22px 24px;
+
+    background:
+        #fff0eb
+        url('/images/ribbon.svg')
+        center 8px/130px no-repeat;
+}
+
+/* Empty state */
+
+.dd .empty {
+    margin: 32px auto;
+    padding: 48px 20px;
+    text-align: center;
+}
+
+.dd .empty h2 {
+    font-size: 36px;
+    font-style: italic;
+}
+
+/* Create and edit forms */
+
+.dd.narrow {
+    max-width: 620px;
+}
+
+.dd.narrow h1 {
+    text-align: center;
+}
+
+.dd .paper {
+    display: grid;
+    gap: 20px;
+    padding: clamp(18px, 3vw, 38px);
+}
+
+.dd .pair,
+.dd .detail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Wish details */
+
+.dd .detail {
+    display: grid;
+    gap: 5%;
+    align-items: center;
+    margin: 42px auto;
+    max-width: 980px;
+}
+
+.dd .detail .photo {
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+/* Buttons and pagination */
+
+.dd .actions,
+.dd .pager {
+    justify-content: center;
+    gap: 24px;
+    margin-top: 24px;
+}
+
+.dd .detail .actions {
+    justify-content: flex-start;
+}
+
+/* Validation errors */
+
+.dd-errors {
+    background: var(--blush);
+    border-left: 4px solid var(--wine);
+    padding: 1px 14px;
+    margin: 18px 0;
+}
+
+/* Footer */
+
+.dd-foot {
+    text-align: center;
+    padding: 26px 0;
+    border-top: 1px solid var(--border);
+}
+/* Tablet */
+
+@media (max-width: 1000px) {
+
+    .dd .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dd .filters {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 760px) {
+
+    .dd-bar nav {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        font-size: 16px;
+    }
+
+    .dd-logo {
+        font-size: 22px;
+    }
+
+    .dd-bar .dd-btn {
+        font-size: 15px;
+        padding: 10px 13px;
+    }
+
+    .dd .hero {
+        background:
+            url('/images/ribbon.svg')
+            center top/100px no-repeat;
+
+        padding: 56px 0 20px;
+    }
+
+    .dd .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 14px;
+    }
+
+    .dd .detail {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .dd {
+        padding-top: 20px;
+    }
+}
+
+/* Small phones */
+
+@media (max-width: 520px) {
+
+    .dd .cards,
+    .dd .pair {
+        grid-template-columns: 1fr;
+    }
+
+    .dd-bar nav {
+        font-size: 15px;
+        gap: 12px;
+    }
+
+    .dd .filters a {
+        text-align: center;
+    }
+}
