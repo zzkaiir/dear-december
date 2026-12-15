@@ -1,4 +1,3 @@
-
 require('dotenv').config();
 
 const express = require('express');
@@ -23,6 +22,9 @@ app.use('/recipients', recipientRoutes);
 app.use('/budget', budgetRoutes);
 app.use('/wishes', require('./routes/wishRoutes'));
 app.use('/collections', require('./routes/collectionRoutes'));
+
+// Wishlist REST API
+app.use('/api/wishes', require('./routes/wishApiRoutes'));
 
 app.get('/', (req, res) => {
     res.send('Dear December is running!');

@@ -1,6 +1,8 @@
 const mongoose = require('mongoose');
 const Wish = require('../models/Wish');
 const Collection = require('../models/Collection');
+const fs = require('fs/promises');
+const path = require('path');
 
 // Get categories from the Wish model
 const categories = Wish.schema.path('category').enumValues;
@@ -14,7 +16,7 @@ const sorts = {
     priority: { priority: 1 }
 };
 
-// Get all wishes with search, filtering, sorting and pagination
+// Get all wishes
 exports.getAllWishes = async (req, res, next) => {
     try {
         const query = req.query;
@@ -42,7 +44,7 @@ exports.getAllWishes = async (req, res, next) => {
 
         const filter = {};
 
-        // Search by wish title
+        // Search by title
         if (search) {
             const safeSearch = search.replace(
                 /[.*+?^${}()|[\]\\]/g, '\\$&'
@@ -51,12 +53,10 @@ exports.getAllWishes = async (req, res, next) => {
             filter.title = new RegExp(safeSearch, 'i');
         }
 
-        // Filter by category
         if (category) {
             filter.category = category;
         }
 
-        // Filter by priority
         if (priority) {
             filter.priority = Number(priority);
         }
@@ -66,7 +66,10 @@ exports.getAllWishes = async (req, res, next) => {
 
         const total = await Wish.countDocuments(filter);
 
-        const pages = Math.max(1, Math.ceil(total / limit));
+        const pages = Math.max(
+            1,
+            Math.ceil(total / limit)
+        );
 
         const page = Math.min(
             pages,
@@ -88,7 +91,6 @@ exports.getAllWishes = async (req, res, next) => {
             sort
         });
 
-        // Display the wishlist page
         res.render('wishes/index', {
             wishes,
             search,
@@ -127,7 +129,7 @@ exports.showAddForm = async (req, res, next) => {
 // Validate and save a wish
 async function saveWish(wish) {
 
-    // Check if the selected collection exists
+    // Check if the collection exists
     if (wish.collectionId &&
         !await Collection.exists({ _id: wish.collectionId })) {
 
@@ -137,46 +139,156 @@ async function saveWish(wish) {
         );
     }
 
-    // Check the image URL
-if (wish.imageUrl) {
-    try {
-        const url = new URL(wish.imageUrl);
+    // Validate the image URL
+    if (wish.imageUrl) {
+        try {
+            const url = new URL(wish.imageUrl);
 
-        if (!['http:', 'https:'].includes(url.protocol)) {
+            if (!['http:', 'https:'].includes(url.protocol)) {
+                wish.invalidate(
+                    'imageUrl',
+                    'Use an HTTP or HTTPS link.'
+                );
+            }
+
+        } catch {
             wish.invalidate(
                 'imageUrl',
-                'Use an HTTP or HTTPS link.'
+                'Enter a valid image URL.'
             );
         }
-
-    } catch {
-        wish.invalidate(
-            'imageUrl',
-            'Enter a valid image URL.'
-        );
     }
-}
 
     await wish.save();
 }
 
-// Create a new wish
-exports.createWish = async (req, res, next) => {
+// Remove an uploaded photo
+async function removePhoto(imagePath) {
 
-    const wish = new Wish({
-        title: req.body.title,
-        description: req.body.description,
-        price: req.body.price,
-        category: req.body.category,
-        priority: req.body.priority,
-        imageUrl: req.body.imageUrl,
-        collectionId: req.body.collectionId || null
-    });
+    // Only remove files created by the upload middleware
+    if (!/^\/uploads\/\d+-\d+(\.[a-z0-9]+)?$/i.test(imagePath)) {
+        return;
+    }
+
+    const file = path.join(
+        __dirname,
+        '../public/uploads',
+        path.basename(imagePath)
+    );
 
     try {
+        await fs.unlink(file);
+
+    } catch (error) {
+        if (error.code !== 'ENOENT') {
+            console.error(error.message);
+        }
+    }
+}
+
+// Check image format and file content
+async function isImage(file) {
+
+    const data = await fs.readFile(file.path);
+
+    const ext = path.extname(file.filename);
+
+    const header = data.subarray(0, 12).toString('hex');
+
+    switch (file.mimetype) {
+
+        case 'image/jpeg':
+            return ['.jpg', '.jpeg'].includes(ext)
+                && header.startsWith('ffd8ff');
+
+        case 'image/png':
+            return ext === '.png'
+                && header.startsWith('89504e470d0a1a0a');
+
+        case 'image/gif':
+            return ext === '.gif'
+                && /^(474946383761|474946383961)/.test(header);
+
+        case 'image/webp':
+            return ext === '.webp'
+                && /^52494646.{8}57454250/.test(header);
+
+        default:
+            return false;
+    }
+}
+
+// Create or update a wish
+async function submitWish(req, res, next, editing) {
+
+    const uploadPath = req.file
+        ? '/uploads/' + req.file.filename
+        : '';
+
+    let saved = false;
+    let previous = '';
+
+    try {
+
+        // Find an existing wish or create a new one
+        const wish = editing
+            ? await findWish(req.params.id)
+            : new Wish();
+
+        if (!wish) {
+            return res.status(404).render('404');
+        }
+
+        // Save the previous image path
+        previous = wish.imagePath;
+
+        const body = req.body || {};
+
+        // Get form data
+        wish.title = body.title;
+        wish.description = body.description;
+        wish.price = body.price;
+        wish.category = body.category;
+        wish.priority = body.priority;
+        wish.imageUrl = body.imageUrl;
+        wish.collectionId = body.collectionId || null;
+
+        // Handle upload errors
+        if (req.imageError) {
+            wish.invalidate('imagePath', req.imageError);
+        }
+
+        // Save the new image path
+        if (req.file) {
+
+            if (await isImage(req.file)) {
+
+                wish.imagePath = uploadPath;
+
+            } else {
+
+                wish.invalidate(
+                    'imagePath',
+                    'Check the image format and file extension.'
+                );
+            }
+
+        } else if (body.removeImage === 'yes') {
+
+            wish.imagePath = '';
+        }
+
+        // Validate and save to MongoDB
         await saveWish(wish);
 
-        res.redirect('/wishes');
+        saved = true;
+
+        // Remove the previous photo after a successful update
+        if (previous && previous !== wish.imagePath) {
+            await removePhoto(previous);
+        }
+
+        return res.redirect('/wishes');
 
     } catch (error) {
 
@@ -184,26 +296,53 @@ exports.createWish = async (req, res, next) => {
             return next(error);
         }
 
-        try {
-            const collections = await Collection.find();
+        // Display validation errors
+        const errors = Object.values(error.errors)
+            .map(item => item.message);
 
-            const errors = Object.values(error.errors)
-                .map(err => err.message);
+        if (req.file) {
+            errors.push(
+                'Select the photo again before saving.'
+            );
+        }
 
-            res.status(400).render('wishes/new', {
+        const collections = await Collection.find();
+
+        return res.status(400).render(
+            editing ? 'wishes/edit' : 'wishes/new',
+            {
+                wish: {
+                    ...req.body,
+                    _id: req.params.id,
+                    imagePath: previous
+                },
                 collections,
                 categories,
-                wish: req.body,
                 errors
-            });
+            }
+        );
 
-        } catch (dbError) {
-            next(dbError);
+    } finally {
+
+        // Remove an unused file if saving failed
+        if (req.file && !saved) {
+            await fs.unlink(req.file.path)
+                .catch(err => console.error(err.message));
         }
     }
+}
+
+// Create a new wish
+exports.createWish = (req, res, next) => {
+    return submitWish(req, res, next, false);
 };
 
-// Find a wish and check its ID
+// Update an existing wish
+exports.updateWish = (req, res, next) => {
+    return submitWish(req, res, next, true);
+};
+
+// Find a wish and validate its ID
 async function findWish(id) {
 
     if (!mongoose.isObjectIdOrHexString(id)) {
@@ -213,7 +352,7 @@ async function findWish(id) {
     return Wish.findById(id);
 }
 
-// Show wish details
+// Display wish details
 exports.getWishById = async (req, res, next) => {
     try {
         const wish = await findWish(req.params.id);
@@ -256,57 +395,7 @@ exports.showEditForm = async (req, res, next) => {
     }
 };
 
-// Update an existing wish
-exports.updateWish = async (req, res, next) => {
-    try {
-        const wish = await findWish(req.params.id);
-
-        if (!wish) {
-            return res.status(404).render('404');
-        }
-
-        // Update wish information
-        wish.title = req.body.title;
-        wish.description = req.body.description;
-        wish.price = req.body.price;
-        wish.category = req.body.category;
-        wish.priority = req.body.priority;
-        wish.imageUrl = req.body.imageUrl;
-        wish.collectionId = req.body.collectionId || null;
-
-        try {
-            await saveWish(wish);
-
-        } catch (error) {
-
-            if (error.name !== 'ValidationError') {
-                return next(error);
-            }
-
-            const collections = await Collection.find();
-
-            const errors = Object.values(error.errors)
-                .map(err => err.message);
-
-            return res.status(400).render('wishes/edit', {
-                wish: {
-                    ...req.body,
-                    _id: wish._id
-                },
-                collections,
-                categories,
-                errors
-            });
-        }
-
-        res.redirect('/wishes');
-
-    } catch (error) {
-        next(error);
-    }
-};
-
-// Delete a wish
+// Delete a wish and its uploaded photo
 exports.deleteWish = async (req, res, next) => {
     try {
         const wish = await findWish(req.params.id);
@@ -316,6 +405,8 @@ exports.deleteWish = async (req, res, next) => {
         }
 
         await wish.deleteOne();
+
+        await removePhoto(wish.imagePath);
 
         res.redirect('/wishes');
 
