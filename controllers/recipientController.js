@@ -84,7 +84,7 @@ const updateRecipient = async (req, res) => {
         const recipient = await Recipient.findByIdAndUpdate(
             req.params.id,
             { name },
-            { new: true, runValidators: true }
+            { returnDocument: 'after', runValidators: true }
         );
 
         if (!recipient) {

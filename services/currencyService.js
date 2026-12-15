@@ -1,10 +1,12 @@
 
 const axios = require('axios');
 
-const API_URL = 'https://api.frankfurter.app';
+const API_URL = 'https://api.frankfurter.dev/v2';
 
 const convertCurrency = async (amount, from, to) => {
-    if (!Number.isFinite(Number(amount)) || Number(amount) <= 0) {
+    const numericAmount = Number(amount);
+
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
         throw new Error('Please enter a valid positive amount.');
     }
 
@@ -14,39 +16,44 @@ const convertCurrency = async (amount, from, to) => {
 
     if (from === to) {
         return {
-            amount: Number(amount),
+            amount: numericAmount,
             from,
             to,
             rate: 1,
-            result: Number(amount)
+            result: numericAmount
         };
     }
 
     try {
-        const response = await axios.get(`${API_URL}/latest`, {
-            params: {
-                from,
-                to
-            },
-            timeout: 10000
-        });
+        const response = await axios.get(
+            `${API_URL}/rate/${from.toLowerCase()}/${to.toLowerCase()}`,
+            {
+                params: {
+                    providers: 'nbk'
+                },
+                timeout: 10000
+            }
+        );
 
-        const rate = response.data.rates[to];
+        const rate = response.data.rate;
 
-        if (!rate) {
+        if (!Number.isFinite(rate) || rate <= 0) {
             throw new Error('Exchange rate is not available.');
         }
 
         return {
-            amount: Number(amount),
+            amount: numericAmount,
             from,
             to,
             rate,
-            result: Number(amount) * rate
+            result: numericAmount * rate
         };
     } catch (error) {
         if (error.response) {
-            throw new Error('Unable to get the exchange rate. Please check the selected currencies.');
+            throw new Error(
+                error.response.data.message ||
+                'Unable to get the exchange rate from the National Bank of Kazakhstan.'
+            );
         }
 
         if (error.code === 'ECONNABORTED') {

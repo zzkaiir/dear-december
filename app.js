@@ -1,3 +1,4 @@
+
 require('dotenv').config();
 
 const express = require('express');
@@ -7,6 +8,7 @@ const errorHandler = require('./middleware/errorHandler');
 const giftRoutes = require('./routes/giftRoutes');
 const recipientRoutes = require('./routes/recipientRoutes');
 const budgetRoutes = require('./routes/budgetRoutes');
+const currencyRoutes = require('./routes/currencyRoutes');
 
 const app = express();
 
@@ -20,11 +22,14 @@ app.use(express.static('public'));
 app.use('/gifts', giftRoutes);
 app.use('/recipients', recipientRoutes);
 app.use('/budget', budgetRoutes);
+app.use('/currency', currencyRoutes);
 app.use('/wishes', require('./routes/wishRoutes'));
 app.use('/collections', require('./routes/collectionRoutes'));
 
 // Wishlist REST API
 app.use('/api/wishes', require('./routes/wishApiRoutes'));
+// Gift REST API
+app.use('/api/gifts', require('./routes/giftApiRoutes'));
 
 app.get('/', (req, res) => {
     res.send('Dear December is running!');

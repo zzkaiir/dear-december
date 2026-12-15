@@ -1,0 +1,76 @@
+
+<%- include('../partials/header') %>
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">PLAN YOUR HOLIDAY BUDGET</p>
+        <h1>Currency Converter</h1>
+        <p>Convert currencies and plan your holiday spending.</p>
+    </div>
+</section>
+
+<section class="form-page">
+    <h2>Convert Currency</h2>
+    <p class="page-description">
+        Enter an amount and select the currencies.
+    </p>
+
+    <% if (error) { %>
+        <div class="error-message">
+            <%= error %>
+        </div>
+    <% } %>
+
+    <form action="/currency/convert" method="POST">
+        <label for="amount">Amount</label>
+        <input
+            type="number"
+            id="amount"
+            name="amount"
+            min="0.01"
+            step="any"
+            value="<%= amount %>"
+            placeholder="Enter amount"
+            required
+        >
+
+        <label for="from">From</label>
+        <select id="from" name="from" required>
+            <option value="USD" <%= from === 'USD' ? 'selected' : '' %>>USD - US Dollar</option>
+            <option value="EUR" <%= from === 'EUR' ? 'selected' : '' %>>EUR - Euro</option>
+            <option value="GBP" <%= from === 'GBP' ? 'selected' : '' %>>GBP - British Pound</option>
+            <option value="KZT" <%= from === 'KZT' ? 'selected' : '' %>>KZT - Kazakhstani Tenge</option>
+        </select>
+
+        <label for="to">To</label>
+        <select id="to" name="to" required>
+            <option value="KZT" <%= to === 'KZT' ? 'selected' : '' %>>KZT - Kazakhstani Tenge</option>
+            <option value="USD" <%= to === 'USD' ? 'selected' : '' %>>USD - US Dollar</option>
+            <option value="EUR" <%= to === 'EUR' ? 'selected' : '' %>>EUR - Euro</option>
+            <option value="GBP" <%= to === 'GBP' ? 'selected' : '' %>>GBP - British Pound</option>
+        </select>
+
+        <button type="submit" class="button">
+            Convert
+        </button>
+    </form>
+
+    <% if (result) { %>
+        <div class="result-card">
+            <p>Conversion Result</p>
+
+            <h2>
+                <%= result.amount %> <%= result.from %>
+                =
+                <%= result.result.toFixed(2) %> <%= result.to %>
+            </h2>
+
+            <p>
+                Exchange rate: 1 <%= result.from %>
+                = <%= result.rate %> <%= result.to %>
+            </p>
+        </div>
+    <% } %>
+</section>
+
+<%- include('../partials/footer') %>
