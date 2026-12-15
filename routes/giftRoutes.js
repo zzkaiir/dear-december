@@ -1,5 +1,8 @@
+
 const express = require('express');
 const router = express.Router();
+
+const upload = require('../middleware/upload');
 
 const {
     getAllGifts,
@@ -23,12 +26,12 @@ router.get('/:id/edit', getEditGiftForm);
 // Get one gift
 router.get('/:id', getGiftById);
 
-// Create a gift
-router.post('/', createGift);
+// Create a gift with an optional image
+router.post('/', upload.single('image'), createGift);
 
-// Update a gift
-router.post('/:id/edit', updateGift);
-router.put('/:id', updateGift);
+// Update a gift with an optional new image
+router.post('/:id/edit', upload.single('image'), updateGift);
+router.put('/:id', upload.single('image'), updateGift);
 
 // Delete a gift
 router.post('/:id/delete', deleteGift);

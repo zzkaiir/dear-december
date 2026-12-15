@@ -11,7 +11,7 @@
         <p>Update your Christmas gift details.</p>
     </section>
 
-    <form action="/gifts/<%= gift._id %>/edit" method="POST" class="paper">
+    <form action="/gifts/<%= gift._id %>/edit" method="POST" class="paper" enctype="multipart/form-data">
 
         <label>
             Gift Name
@@ -63,13 +63,23 @@
             </select>
         </label>
 
+        <% if (gift.imagePath || gift.imageUrl) { %>
+            <div>
+                <p>Current Image:</p>
+                <img
+                    src="<%= gift.imagePath || gift.imageUrl %>"
+                    alt="Current gift image"
+                    style="max-width: 200px; height: auto;"
+                >
+            </div>
+        <% } %>
+
         <label>
-            Image URL (optional)
+            Upload New Image (optional)
             <input
-                type="url"
-                name="imageUrl"
-                value="<%= gift.imageUrl || '' %>"
-                placeholder="https://example.com/image.jpg"
+                type="file"
+                name="image"
+                accept="image/jpeg, image/png, image/webp, image/gif"
             >
         </label>
 

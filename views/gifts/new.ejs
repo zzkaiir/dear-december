@@ -11,7 +11,7 @@
         <p>Make someone's Christmas a little more special.</p>
     </section>
 
-    <form action="/gifts" method="POST" class="paper">
+    <form action="/gifts" method="POST" class="paper" enctype="multipart/form-data">
 
         <label>
             Gift Name
@@ -61,11 +61,11 @@
         </label>
 
         <label>
-            Image URL (optional)
+            Gift Image (optional)
             <input
-                type="url"
-                name="imageUrl"
-                placeholder="https://example.com/image.jpg"
+                type="file"
+                name="image"
+                accept="image/jpeg, image/png, image/webp, image/gif"
             >
         </label>
 

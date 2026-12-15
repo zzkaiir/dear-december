@@ -3,6 +3,7 @@ require('dotenv').config();
 
 const express = require('express');
 const connectDB = require('./config/db');
+const errorHandler = require('./middleware/errorHandler');
 
 const giftRoutes = require('./routes/giftRoutes');
 const recipientRoutes = require('./routes/recipientRoutes');
@@ -33,6 +34,9 @@ const PORT = process.env.PORT || 3000;
 app.use((req, res) => {
     res.status(404).render('404');
 });
+
+// Centralized error handling
+app.use(errorHandler);
 
 const startServer = async () => {
     await connectDB();
