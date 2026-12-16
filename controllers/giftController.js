@@ -3,22 +3,26 @@ const mongoose = require('mongoose');
 const Gift = require('../models/Gift');
 const Budget = require('../models/Budget');
 const Recipient = require('../models/Recipient');
+const { convertCurrency } = require('../services/currencyService');
 
 const allowedStatuses = ['Planned', 'Purchased', 'Wrapped'];
 
 // Validate gift form data
-const validateGift = async (title, price, status, recipient) => {
+const validateGift = async (title, price, status, recipient, imageUrl) => {
     const errors = [];
 
-    if (!title || title.trim().length < 2) {
+    if (typeof title !== 'string' || title.trim().length < 2) {
         errors.push('Gift name must contain at least 2 characters.');
-    }
-
-    if (title && title.trim().length > 100) {
+    } else if (title.trim().length > 100) {
         errors.push('Gift name cannot exceed 100 characters.');
     }
 
-    if (price === '' || price === undefined || !Number.isFinite(Number(price)) || Number(price) < 0) {
+    if (
+        price === '' ||
+        price === undefined ||
+        !Number.isFinite(Number(price)) ||
+        Number(price) < 0
+    ) {
         errors.push('Price must be a valid non-negative number.');
     }
 
@@ -38,13 +42,35 @@ const validateGift = async (title, price, status, recipient) => {
         }
     }
 
+    if (imageUrl && imageUrl.trim()) {
+        try {
+            const url = new URL(imageUrl.trim());
+
+            if (!['http:', 'https:'].includes(url.protocol)) {
+                errors.push('Photo URL must start with HTTP or HTTPS.');
+            }
+        } catch {
+            errors.push('Please enter a valid Photo URL.');
+        }
+    }
+
     return errors;
 };
 
 // Get all gifts and calculate budget information
 const getAllGifts = async (req, res) => {
     try {
-        const gifts = await Gift.find().populate('recipient');
+        const limit = 8;
+        const requestedPage = Math.max(1, parseInt(req.query.page, 10) || 1);
+
+        const totalGifts = await Gift.countDocuments();
+        const totalPages = Math.max(1, Math.ceil(totalGifts / limit));
+        const currentPage = Math.min(requestedPage, totalPages);
+
+        const gifts = await Gift.find()
+            .populate('recipient')
+            .skip((currentPage - 1) * limit)
+            .limit(limit);
 
         let budget = await Budget.findOne();
 
@@ -52,9 +78,18 @@ const getAllGifts = async (req, res) => {
             budget = await Budget.create({ total: 0 });
         }
 
-        const totalExpenses = gifts.reduce((sum, gift) => {
-            return sum + gift.price;
-        }, 0);
+        const expenseResult = await Gift.aggregate([
+            {
+                $group: {
+                    _id: null,
+                    totalExpenses: { $sum: '$price' }
+                }
+            }
+        ]);
+
+        const totalExpenses = expenseResult.length > 0
+            ? expenseResult[0].totalExpenses
+            : 0;
 
         const remaining = budget.total - totalExpenses;
 
@@ -64,10 +99,22 @@ const getAllGifts = async (req, res) => {
 
         res.status(200).render('gifts/index', {
             gifts,
+            totalGifts,
+            currentPage,
+            totalPages,
             budget: budget.total,
             totalExpenses,
             remaining,
-            percentage: Math.min(Math.round(percentage), 100)
+            percentage: Math.min(Math.round(percentage), 100),
+
+            budgetError: req.query.budgetError || null,
+            budgetInput: req.query.budgetInput ?? null,
+
+            result: req.converterData?.result || null,
+            error: req.converterData?.error || null,
+            amount: req.converterData?.amount || '',
+            from: req.converterData?.from || 'USD',
+            to: req.converterData?.to || 'KZT'
         });
     } catch (error) {
         console.error(error);
@@ -75,12 +122,41 @@ const getAllGifts = async (req, res) => {
     }
 };
 
+// Convert currency on Gift Planner page
+const convertGiftCurrency = async (req, res) => {
+    const { amount, from, to } = req.body;
+
+    req.converterData = {
+        result: null,
+        error: null,
+        amount,
+        from,
+        to
+    };
+
+    try {
+        req.converterData.result = await convertCurrency(
+            amount,
+            from,
+            to
+        );
+    } catch (error) {
+        req.converterData.error = error.message;
+    }
+
+    return getAllGifts(req, res);
+};
+
 // Open Add Gift form
 const getNewGiftForm = async (req, res) => {
     try {
         const recipients = await Recipient.find().sort({ name: 1 });
 
-        res.render('gifts/new', { recipients });
+        res.render('gifts/new', {
+            recipients,
+            gift: {},
+            errors: []
+        });
     } catch (error) {
         console.error(error);
         res.status(500).send('Error loading gift form');
@@ -91,13 +167,13 @@ const getNewGiftForm = async (req, res) => {
 const getGiftById = async (req, res) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-            return res.status(400).send('Invalid Gift ID');
+            return res.status(404).render('404');
         }
 
         const gift = await Gift.findById(req.params.id).populate('recipient');
 
         if (!gift) {
-            return res.status(404).send('Gift not found');
+            return res.status(404).render('404');
         }
 
         res.status(200).render('gifts/show', { gift });
@@ -111,19 +187,21 @@ const getGiftById = async (req, res) => {
 const getEditGiftForm = async (req, res) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-            return res.status(400).send('Invalid Gift ID');
+            return res.status(404).render('404');
         }
 
         const gift = await Gift.findById(req.params.id);
-        const recipients = await Recipient.find().sort({ name: 1 });
 
         if (!gift) {
-            return res.status(404).send('Gift not found');
+            return res.status(404).render('404');
         }
+
+        const recipients = await Recipient.find().sort({ name: 1 });
 
         res.render('gifts/edit', {
             gift,
-            recipients
+            recipients,
+            errors: []
         });
     } catch (error) {
         console.error(error);
@@ -133,13 +211,25 @@ const getEditGiftForm = async (req, res) => {
 
 // Create a gift
 const createGift = async (req, res) => {
-    try {
-        const { title, price, status, recipient } = req.body;
+    const { title, price, status, recipient, imageUrl } = req.body;
 
-        const errors = await validateGift(title, price, status, recipient);
+    try {
+        const errors = await validateGift(
+            title, price, status, recipient, imageUrl
+        );
+
+        if (req.imageError) {
+            errors.push(req.imageError);
+        }
 
         if (errors.length > 0) {
-            return res.status(400).send(errors.join(' '));
+            const recipients = await Recipient.find().sort({ name: 1 });
+
+            return res.status(400).render('gifts/new', {
+                recipients,
+                gift: req.body,
+                errors
+            });
         }
 
         const imagePath = req.file
@@ -151,35 +241,56 @@ const createGift = async (req, res) => {
             price: Number(price),
             status,
             recipient: recipient || null,
-            imagePath
+            imagePath,
+            imageUrl: req.file ? '' : (imageUrl || '').trim()
         });
 
         res.redirect('/gifts');
     } catch (error) {
         console.error(error);
-        res.status(400).send('Error creating gift');
+        res.status(500).send('Error creating gift');
     }
 };
 
 // Update a gift
 const updateGift = async (req, res) => {
+    let gift;
+
     try {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-            return res.status(400).send('Invalid Gift ID');
+            return res.status(404).render('404');
         }
 
-        const gift = await Gift.findById(req.params.id);
+        gift = await Gift.findById(req.params.id);
 
         if (!gift) {
-            return res.status(404).send('Gift not found');
+            return res.status(404).render('404');
         }
 
-        const { title, price, status, recipient } = req.body;
+        const { title, price, status, recipient, imageUrl } = req.body;
 
-        const errors = await validateGift(title, price, status, recipient);
+        const errors = await validateGift(
+            title, price, status, recipient, imageUrl
+        );
+
+        if (req.imageError) {
+            errors.push(req.imageError);
+        }
 
         if (errors.length > 0) {
-            return res.status(400).send(errors.join(' '));
+            const recipients = await Recipient.find().sort({ name: 1 });
+
+            const formGift = {
+                ...gift.toObject(),
+                ...req.body,
+                _id: gift._id
+            };
+
+            return res.status(400).render('gifts/edit', {
+                gift: formGift,
+                recipients,
+                errors
+            });
         }
 
         gift.title = title.trim();
@@ -189,6 +300,10 @@ const updateGift = async (req, res) => {
 
         if (req.file) {
             gift.imagePath = '/uploads/' + req.file.filename;
+            gift.imageUrl = '';
+        } else if (imageUrl && imageUrl.trim()) {
+            gift.imageUrl = imageUrl.trim();
+            gift.imagePath = '';
         }
 
         await gift.save();
@@ -196,7 +311,7 @@ const updateGift = async (req, res) => {
         res.redirect('/gifts');
     } catch (error) {
         console.error(error);
-        res.status(400).send('Error updating gift');
+        res.status(500).send('Error updating gift');
     }
 };
 
@@ -204,13 +319,13 @@ const updateGift = async (req, res) => {
 const deleteGift = async (req, res) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-            return res.status(400).send('Invalid Gift ID');
+            return res.status(404).render('404');
         }
 
         const gift = await Gift.findByIdAndDelete(req.params.id);
 
         if (!gift) {
-            return res.status(404).send('Gift not found');
+            return res.status(404).render('404');
         }
 
         res.redirect('/gifts');
@@ -227,5 +342,6 @@ module.exports = {
     getEditGiftForm,
     createGift,
     updateGift,
-    deleteGift
+    deleteGift,
+    convertGiftCurrency
 };

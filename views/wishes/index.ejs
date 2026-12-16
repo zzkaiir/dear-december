@@ -1,3 +1,4 @@
+
 <%- include('../partials/header', {
     title: 'My Wishlist',
     active: 'wishes'
@@ -6,7 +7,6 @@
 <main class="dd">
 
     <!-- Page heading -->
-
     <section class="hero">
 
         <h1>My Christmas Wishlist</h1>
@@ -18,15 +18,12 @@
     </section>
 
     <!-- Search and filters -->
-
     <form class="filters"
           action="/wishes"
           method="GET">
 
         <!-- Search -->
-
         <label>
-
             Search
 
             <input
@@ -36,13 +33,10 @@
                 maxlength="100"
                 placeholder="Search wishes..."
             >
-
         </label>
 
         <!-- Category filter -->
-
         <label>
-
             Category
 
             <select name="category">
@@ -63,13 +57,10 @@
                 <% } %>
 
             </select>
-
         </label>
 
         <!-- Priority filter -->
-
         <label>
-
             Priority
 
             <select name="priority">
@@ -94,13 +85,10 @@
                 </option>
 
             </select>
-
         </label>
 
         <!-- Sorting -->
-
         <label>
-
             Sort by
 
             <select name="sort">
@@ -131,7 +119,6 @@
                 </option>
 
             </select>
-
         </label>
 
         <button type="submit" class="dd-btn">
@@ -145,7 +132,6 @@
     </form>
 
     <!-- Display wishes -->
-
     <% if (total > 0) { %>
 
         <p class="count">
@@ -158,29 +144,31 @@
         <%- include('cards') %>
 
         <!-- Pagination -->
-
         <% if (pages > 1) { %>
 
-            <nav class="pager" aria-label="Pages">
+            <nav class="pagination" aria-label="Pages">
 
                 <% if (page > 1) { %>
-
                     <a href="<%= pageLink %><%= page - 1 %>">
-                        ← Previous
+                        ←
+                    </a>
+                <% } %>
+
+                <% for (let number = 1; number <= pages; number++) { %>
+
+                    <a
+                        href="<%= pageLink %><%= number %>"
+                        class="<%= number === page ? 'active' : '' %>"
+                    >
+                        <%= number %>
                     </a>
 
                 <% } %>
 
-                <span>
-                    Page <%= page %> of <%= pages %>
-                </span>
-
                 <% if (page < pages) { %>
-
                     <a href="<%= pageLink %><%= page + 1 %>">
-                        Next →
+                        →
                     </a>
-
                 <% } %>
 
             </nav>
@@ -190,7 +178,6 @@
     <% } else { %>
 
         <!-- Empty wishlist -->
-
         <section class="empty">
 
             <% if (search || category || priority) { %>

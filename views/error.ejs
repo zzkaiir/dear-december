@@ -1,0 +1,26 @@
+
+<%- include('partials/header', {
+    title: title || 'Something went wrong'
+}) %>
+
+<main class="dd">
+
+    <section class="hero">
+
+        <h1><%= statusCode || 500 %></h1>
+
+        <h2><%= title || 'Oops! Something went wrong.' %></h2>
+
+        <p>
+            <%= message || 'Please try again later.' %>
+        </p>
+
+        <a class="dd-btn" href="/wishes">
+            Back to My Wishlist
+        </a>
+
+    </section>
+
+</main>
+
+<%- include('partials/footer') %>

@@ -38,6 +38,7 @@ const getBudget = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
+
         res.status(500).json({
             message: 'Error loading budget'
         });
@@ -51,12 +52,16 @@ const updateBudget = async (req, res) => {
 
         if (
             total === undefined ||
-            total === '' ||
+            total === null ||
+            String(total).trim() === '' ||
             !Number.isFinite(Number(total)) ||
             Number(total) < 0
         ) {
             if (req.method === 'POST') {
-                return res.status(400).send('Please enter a valid budget amount');
+                return res.redirect(
+                    '/gifts?budgetError=invalid&budgetInput=' +
+                    encodeURIComponent(String(total ?? ''))
+                );
             }
 
             return res.status(400).json({
@@ -75,12 +80,11 @@ const updateBudget = async (req, res) => {
             });
         }
 
-        // Redirect after submitting the budget form
         if (req.method === 'POST') {
             return res.redirect('/gifts');
         }
 
-        res.status(200).json({
+        return res.status(200).json({
             message: 'Budget updated successfully',
             budget: budget.total
         });
@@ -88,10 +92,10 @@ const updateBudget = async (req, res) => {
         console.error(error);
 
         if (req.method === 'POST') {
-            return res.status(400).send('Error updating budget');
+            return res.redirect('/gifts?budgetError=server');
         }
 
-        res.status(400).json({
+        return res.status(400).json({
             message: 'Error updating budget'
         });
     }

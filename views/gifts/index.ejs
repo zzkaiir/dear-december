@@ -15,6 +15,16 @@
     <!-- Budget overview -->
     <section class="paper budget-panel">
 
+        <%
+            const actualPercentage = budget > 0
+                ? Math.round((totalExpenses / budget) * 100)
+                : 0;
+
+            const progressWidth = Math.min(actualPercentage, 100);
+            const overBudget = totalExpenses > budget;
+            const overAmount = totalExpenses - budget;
+        %>
+
         <h2>Christmas Budget</h2>
 
         <div class="budget-stats">
@@ -40,28 +50,49 @@
 
             <div class="progress-info">
                 <span>Budget used</span>
-                <b><%= percentage %>%</b>
+                <b><%= actualPercentage %>%</b>
             </div>
 
             <div class="progress-track">
                 <div
                     class="progress-fill"
-                    style="width: <%= percentage %>%">
+                    style="width: <%= progressWidth %>%">
                 </div>
             </div>
 
         </div>
 
-        <form action="/budget" method="POST" class="budget-form">
+        <% if (overBudget) { %>
+            <div class="budget-warning" role="alert">
+                <strong>Budget exceeded!</strong>
+                <p>
+                    You have exceeded your budget by
+                    <%= overAmount.toLocaleString('en-US') %> ₸.
+                </p>
+            </div>
+        <% } %>
+
+        <% if (budgetError) { %>
+            <div class="dd-errors" role="alert">
+                <p>
+                    <% if (budgetError === 'invalid') { %>
+                        Please enter a valid non-negative budget amount.
+                    <% } else { %>
+                        Something went wrong while updating your budget. Please try again.
+                    <% } %>
+                </p>
+            </div>
+        <% } %>
+
+        <form action="/budget" method="POST" class="budget-form" novalidate>
             <label>
                 Set your total budget
                 <input
-                    type="number"
+                    type="text"
+                    inputmode="decimal"
                     name="total"
-                    min="0"
-                    step="0.01"
-                    value="<%= budget %>"
-                    required
+                    value="<%= budgetInput !== null ? budgetInput : budget %>"
+                    placeholder="Enter your budget"
                 >
             </label>
 
@@ -69,6 +100,82 @@
                 Update Budget
             </button>
         </form>
+
+    </section>
+
+    <!-- Currency Converter -->
+    <section class="paper currency-panel">
+
+        <h2>Currency Converter</h2>
+        <p>Convert currencies and plan your holiday spending.</p>
+
+        <% if (error) { %>
+            <div class="dd-errors" role="alert">
+                <p><%= error %></p>
+            </div>
+        <% } %>
+
+        <form action="/gifts/convert" method="POST" class="currency-form" novalidate>
+
+            <label>
+                Amount
+                <input
+                    type="number"
+                    name="amount"
+                    min="0.01"
+                    step="any"
+                    value="<%= amount %>"
+                    placeholder="Enter amount"
+                    required
+                >
+            </label>
+
+            <div class="pair">
+
+                <label>
+                    From
+                    <select name="from" required>
+                        <option value="USD" <%= from === 'USD' ? 'selected' : '' %>>USD - US Dollar</option>
+                        <option value="EUR" <%= from === 'EUR' ? 'selected' : '' %>>EUR - Euro</option>
+                        <option value="GBP" <%= from === 'GBP' ? 'selected' : '' %>>GBP - British Pound</option>
+                        <option value="KZT" <%= from === 'KZT' ? 'selected' : '' %>>KZT - Kazakhstani Tenge</option>
+                    </select>
+                </label>
+
+                <label>
+                    To
+                    <select name="to" required>
+                        <option value="KZT" <%= to === 'KZT' ? 'selected' : '' %>>KZT - Kazakhstani Tenge</option>
+                        <option value="USD" <%= to === 'USD' ? 'selected' : '' %>>USD - US Dollar</option>
+                        <option value="EUR" <%= to === 'EUR' ? 'selected' : '' %>>EUR - Euro</option>
+                        <option value="GBP" <%= to === 'GBP' ? 'selected' : '' %>>GBP - British Pound</option>
+                    </select>
+                </label>
+
+            </div>
+
+            <button type="submit" class="dd-btn">
+                Convert
+            </button>
+
+        </form>
+
+        <% if (result) { %>
+            <div class="result-card">
+                <p>Conversion Result</p>
+
+                <h2>
+                    <%= result.amount %> <%= result.from %>
+                    =
+                    <%= result.result.toFixed(2) %> <%= result.to %>
+                </h2>
+
+                <p>
+                    Exchange rate: 1 <%= result.from %>
+                    = <%= result.rate %> <%= result.to %>
+                </p>
+            </div>
+        <% } %>
 
     </section>
 
@@ -86,7 +193,7 @@
     <% if (gifts.length > 0) { %>
 
         <p class="count">
-            <%= gifts.length %> gifts planned
+            <%= totalGifts %> gifts planned
         </p>
 
         <div class="cards">
@@ -137,6 +244,38 @@
             <% } %>
 
         </div>
+
+        <!-- Pagination -->
+        <% if (totalPages > 1) { %>
+
+            <nav class="pagination">
+
+                <% if (currentPage > 1) { %>
+                    <a href="/gifts?page=<%= currentPage - 1 %>">
+                        ←
+                    </a>
+                <% } %>
+
+                <% for (let page = 1; page <= totalPages; page++) { %>
+
+                    <a
+                        href="/gifts?page=<%= page %>"
+                        class="<%= page === currentPage ? 'active' : '' %>"
+                    >
+                        <%= page %>
+                    </a>
+
+                <% } %>
+
+                <% if (currentPage < totalPages) { %>
+                    <a href="/gifts?page=<%= currentPage + 1 %>">
+                        →
+                    </a>
+                <% } %>
+
+            </nav>
+
+        <% } %>
 
     <% } else { %>
 

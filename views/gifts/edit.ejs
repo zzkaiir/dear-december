@@ -6,12 +6,13 @@
 
 <main class="dd narrow">
 
-    <section class="hero">
-        <h1>Edit Gift</h1>
-        <p>Update your Christmas gift details.</p>
-    </section>
+    <h1>Edit Gift</h1>
 
-    <form action="/gifts/<%= gift._id %>/edit" method="POST" class="paper" enctype="multipart/form-data">
+    <%- include('../partials/errors', {
+        errors: errors || []
+    }) %>
+
+    <form action="/gifts/<%= gift._id %>/edit" method="POST" class="paper" enctype="multipart/form-data" novalidate>
 
         <label>
             Gift Name
@@ -50,7 +51,6 @@
                         <%= recipient.name %>
                     </option>
                 <% } %>
-
             </select>
         </label>
 
@@ -75,6 +75,16 @@
         <% } %>
 
         <label>
+            Photo URL (optional)
+            <input
+                type="url"
+                name="imageUrl"
+                placeholder="https://example.com/image.jpg"
+                value="<%= gift.imageUrl || '' %>"
+            >
+        </label>
+
+        <label>
             Upload New Image (optional)
             <input
                 type="file"
@@ -82,6 +92,8 @@
                 accept="image/jpeg, image/png, image/webp, image/gif"
             >
         </label>
+
+        <p>Upload a JPEG, PNG, WebP or GIF image up to 5 MB. A new uploaded image takes priority over the Photo URL.</p>
 
         <div class="actions">
             <button type="submit" class="dd-btn">

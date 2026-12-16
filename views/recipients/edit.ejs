@@ -1,21 +1,27 @@
 
 <%- include('../partials/header', {
     title: 'Edit Recipient',
-    active: 'gifts'
+    active: 'recipients'
 }) %>
 
 <main class="dd narrow">
 
     <section class="hero">
+        <p class="eyebrow">YOUR CHRISTMAS PEOPLE</p>
         <h1>Edit Recipient</h1>
-        <p>Update recipient information.</p>
+        <p>Update the details of your recipient.</p>
     </section>
 
     <form
         action="/recipients/<%= recipient._id %>/edit"
         method="POST"
-        class="paper"
+        class="paper recipient-edit"
     >
+
+        <div class="edit-heading">
+            <p class="eyebrow">RECIPIENT INFORMATION</p>
+            <h2>Make an update</h2>
+        </div>
 
         <label>
             Recipient Name
@@ -35,7 +41,7 @@
                 Save Changes
             </button>
 
-            <a href="/recipients/<%= recipient._id %>">
+            <a href="/recipients/<%= recipient._id %>" class="cancel-link">
                 Cancel
             </a>
 

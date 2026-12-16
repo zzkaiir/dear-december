@@ -22,13 +22,13 @@ const getNewRecipientForm = (req, res) => {
 const getRecipientById = async (req, res) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-            return res.status(400).send('Invalid recipient ID');
+            return res.status(404).render('404');
         }
 
         const recipient = await Recipient.findById(req.params.id);
 
         if (!recipient) {
-            return res.status(404).send('Recipient not found');
+            return res.status(404).render('404');
         }
 
         res.status(200).render('recipients/show', { recipient });
@@ -42,13 +42,13 @@ const getRecipientById = async (req, res) => {
 const getEditRecipientForm = async (req, res) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-            return res.status(400).send('Invalid recipient ID');
+            return res.status(404).render('404');
         }
 
         const recipient = await Recipient.findById(req.params.id);
 
         if (!recipient) {
-            return res.status(404).send('Recipient not found');
+            return res.status(404).render('404');
         }
 
         res.render('recipients/edit', { recipient });
@@ -76,7 +76,7 @@ const createRecipient = async (req, res) => {
 const updateRecipient = async (req, res) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-            return res.status(400).send('Invalid recipient ID');
+            return res.status(404).render('404');
         }
 
         const { name } = req.body;
@@ -88,7 +88,7 @@ const updateRecipient = async (req, res) => {
         );
 
         if (!recipient) {
-            return res.status(404).send('Recipient not found');
+            return res.status(404).render('404');
         }
 
         res.redirect('/recipients');
@@ -97,18 +97,17 @@ const updateRecipient = async (req, res) => {
         res.status(400).send('Error updating recipient');
     }
 };
-
 // Delete a recipient
 const deleteRecipient = async (req, res) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-            return res.status(400).send('Invalid recipient ID');
+            return res.status(404).render('404');
         }
 
         const recipient = await Recipient.findByIdAndDelete(req.params.id);
 
         if (!recipient) {
-            return res.status(404).send('Recipient not found');
+            return res.status(404).render('404');
         }
 
         res.redirect('/recipients');

@@ -1,68 +1,86 @@
 
 <%- include('../partials/header', {
-    title: 'Gift Details',
+    title: gift.title,
     active: 'gifts'
 }) %>
 
-<main class="dd narrow">
+<main class="dd">
 
-    <section class="hero">
-        <h1><%= gift.title %></h1>
-        <p>Gift details</p>
-    </section>
+    <a href="/gifts">
+        ← Back to Gift Planner
+    </a>
 
-    <section class="paper detail">
+    <article class="detail">
 
-        <% if (gift.imagePath || gift.imageUrl) { %>
-            <div class="photo">
+        <!-- Gift image -->
+
+        <div class="photo">
+
+            <% if (gift.imagePath || gift.imageUrl) { %>
+
                 <img
                     src="<%= gift.imagePath || gift.imageUrl %>"
                     alt="<%= gift.title %>"
                     referrerpolicy="no-referrer"
                     onerror="this.remove()"
                 >
-            </div>
-        <% } %>
 
-        <p><strong>Price:</strong>
-            <%= gift.price.toLocaleString('en-US') %> ₸
-        </p>
-
-        <p><strong>Recipient:</strong>
-            <%= gift.recipient ? gift.recipient.name : 'No recipient' %>
-        </p>
-
-        <p><strong>Status:</strong>
-            <%= gift.status %>
-        </p>
-
-        <p><strong>Created:</strong>
-            <%= gift.createdAt.toLocaleDateString() %>
-        </p>
-
-        <div class="actions">
-
-            <a href="/gifts/<%= gift._id %>/edit" class="dd-btn">
-                Edit Gift
-             </a>
-
-            <form
-                action="/gifts/<%= gift._id %>/delete"
-                method="POST"
-                onsubmit="return confirm('Are you sure you want to delete this gift?')"
-            >
-                <button type="submit" class="dd-btn">
-                    Delete Gift
-                </button>
-            </form>
-
-            <a href="/gifts" class="dd-btn">
-                Back to Gift Planner
-            </a>
+            <% } %>
 
         </div>
 
-    </section>
+        <!-- Gift information -->
+
+        <div>
+
+            <small>
+                Gift · <%= gift.status %>
+            </small>
+
+            <h1>
+                <%= gift.title %>
+            </h1>
+
+            <h2>
+                <%= gift.price.toLocaleString('en-US') %> ₸
+            </h2>
+
+            <p>
+                <strong>Recipient:</strong>
+                <%= gift.recipient ? gift.recipient.name : 'No recipient' %>
+            </p>
+
+            <p>
+                <strong>Created:</strong>
+                <%= gift.createdAt.toLocaleDateString() %>
+            </p>
+
+            <!-- Edit and delete buttons -->
+
+            <div class="actions">
+
+                <a
+                    class="dd-btn"
+                    href="/gifts/<%= gift._id %>/edit"
+                >
+                    Edit Gift
+                </a>
+
+                <form
+                    method="POST"
+                    action="/gifts/<%= gift._id %>/delete"
+                    onsubmit="return confirm('Are you sure you want to delete this gift?')"
+                >
+                    <button type="submit" class="remove">
+                        Delete
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+
+    </article>
 
 </main>
 

@@ -32,7 +32,7 @@ app.use('/api/wishes', require('./routes/wishApiRoutes'));
 app.use('/api/gifts', require('./routes/giftApiRoutes'));
 
 app.get('/', (req, res) => {
-    res.send('Dear December is running!');
+    res.redirect('/wishes');
 });
 
 const PORT = process.env.PORT || 3000;

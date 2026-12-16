@@ -559,3 +559,296 @@ body {
         flex-direction: column;
     }
 }
+
+/* Currency Converter */
+
+.dd .currency-panel {
+    margin: 24px 0 40px;
+    width: 100%;
+}
+
+.dd .currency-panel > h2 {
+    font-size: 32px;
+    font-style: italic;
+    margin-bottom: 0;
+}
+
+.dd .currency-panel > p {
+    margin-top: 0;
+}
+
+.dd .currency-form {
+    display: grid;
+    gap: 18px;
+}
+
+.dd .currency-form .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dd .currency-form button {
+    justify-self: start;
+}
+
+.dd .result-card {
+    padding: 18px 22px;
+    background: #fbe3df;
+    border: 1px solid #e8beb6;
+    border-radius: 14px;
+}
+
+.dd .result-card p {
+    margin: 5px 0;
+}
+
+.dd .result-card h2 {
+    font-size: clamp(20px, 3vw, 30px);
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+    .dd .currency-form .pair {
+        grid-template-columns: 1fr;
+    }
+
+    .dd .currency-form button {
+        width: 100%;
+    }
+}
+
+
+/* Gift Planner Pagination */
+
+
+.dd .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin: 26px 0 36px;
+    font-family: Georgia, serif;
+    font-size: 18px;
+}
+
+.dd .pagination a {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 10px;
+    color: var(--wine);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    transition: 0.2s ease;
+}
+
+.dd .pagination a:hover {
+    background: var(--blush);
+}
+
+.dd .pagination a.active {
+    background: var(--wine);
+    color: white;
+    border-color: var(--wine);
+}
+
+
+/* Recipient Details */
+
+.dd .recipient-detail {
+    display: block;
+    max-width: 620px;
+    margin: 35px auto;
+    padding: clamp(24px, 4vw, 42px);
+    background: #fffdf8;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: 0 8px 25px #800a1710;
+}
+
+.dd .recipient-detail .detail-heading {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.dd .recipient-detail .detail-heading .eyebrow {
+    color: #a45b62;
+    font: 12px Arial, sans-serif;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+}
+
+.dd .recipient-detail .detail-heading h2 {
+    font-size: 30px;
+    font-style: italic;
+}
+
+.dd .recipient-detail .detail-info {
+    padding: 18px 22px;
+    background: #fff3ee;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+
+.dd .recipient-detail .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.dd .recipient-detail .detail-row:last-child {
+    border-bottom: none;
+}
+
+.dd .recipient-detail .detail-row span {
+    color: #98616a;
+    font: 14px Arial, sans-serif;
+}
+
+.dd .recipient-detail .detail-row strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.dd .recipient-detail .actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 30px;
+}
+
+.dd .recipient-detail .actions form {
+    margin: 0;
+}
+
+.dd .recipient-detail .delete-btn {
+    background: #fffdf8;
+    color: var(--wine);
+    border: 1px solid var(--wine);
+}
+
+.dd .recipient-detail .delete-btn:hover {
+    background: var(--blush);
+}
+
+.dd .recipient-detail .detail-back {
+    text-align: center;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 16px;
+}
+
+.dd .recipient-detail .detail-back a {
+    text-decoration: none;
+}
+
+.dd .recipient-detail .detail-back a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+    .dd .recipient-detail .detail-row {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .dd .recipient-detail .detail-row strong {
+        text-align: left;
+    }
+
+    .dd .recipient-detail .actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .dd .recipient-detail .actions form,
+    .dd .recipient-detail .actions .dd-btn {
+        width: 100%;
+    }
+}
+
+
+/* Recipient Edit */
+
+.dd .recipient-edit {
+    max-width: 620px;
+    margin: 35px auto;
+    padding: clamp(24px, 4vw, 42px);
+    background: #fffdf8;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: 0 8px 25px #800a1710;
+}
+
+.dd .recipient-edit .edit-heading {
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+.dd .recipient-edit .edit-heading .eyebrow {
+    color: #a45b62;
+    font: 12px Arial, sans-serif;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+}
+
+.dd .recipient-edit .edit-heading h2 {
+    font-size: 30px;
+    font-style: italic;
+}
+
+.dd .recipient-edit label {
+    margin-top: 12px;
+}
+
+.dd .recipient-edit .actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 22px;
+    margin-top: 18px;
+}
+
+.dd .recipient-edit .cancel-link {
+    font-size: 16px;
+    text-decoration: none;
+}
+
+.dd .recipient-edit .cancel-link:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+    .dd .recipient-edit .actions {
+        flex-direction: column;
+    }
+
+    .dd .recipient-edit .actions .dd-btn {
+        width: 100%;
+    }
+}
+
+/* Budget Warning */
+
+.dd .budget-warning {
+    margin: 18px 0;
+    padding: 14px 18px;
+    background: #fbe3df;
+    border: 1px solid #c77b7b;
+    border-left: 5px solid var(--wine);
+    border-radius: 12px;
+    color: var(--wine);
+}
+
+.dd .budget-warning p {
+    margin: 6px 0 0;
+}

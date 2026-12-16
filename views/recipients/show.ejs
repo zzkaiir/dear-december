@@ -1,30 +1,41 @@
 
 <%- include('../partials/header', {
     title: 'Recipient Details',
-    active: 'gifts'
+    active: 'recipients'
 }) %>
 
 <main class="dd narrow">
 
     <section class="hero">
+        <p class="eyebrow">YOUR CHRISTMAS PEOPLE</p>
         <h1><%= recipient.name %></h1>
-        <p>Christmas recipient details</p>
+        <p>A special person on your Christmas list.</p>
     </section>
 
-    <section class="paper detail">
+    <section class="paper detail recipient-detail">
 
-        <p>
-            <strong>Name:</strong>
-            <%= recipient.name %>
-        </p>
+        <div class="detail-heading">
+            <p class="eyebrow">RECIPIENT INFORMATION</p>
+            <h2>Recipient Details</h2>
+        </div>
 
-        <p>
-            <strong>Added:</strong>
-            <%= recipient.createdAt.toLocaleDateString() %>
-        </p>
+        <div class="detail-info">
+            <div class="detail-row">
+                <span>Name</span>
+                <strong><%= recipient.name %></strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Date Added</span>
+                <strong>
+                    <%= recipient.createdAt
+                        ? recipient.createdAt.toLocaleDateString()
+                        : 'Not available' %>
+                </strong>
+            </div>
+        </div>
 
         <div class="actions">
-
             <a href="/recipients/<%= recipient._id %>/edit" class="dd-btn">
                 Edit Recipient
             </a>
@@ -34,15 +45,14 @@
                 method="POST"
                 onsubmit="return confirm('Are you sure you want to delete this recipient?')"
             >
-                <button type="submit" class="dd-btn">
+                <button type="submit" class="dd-btn delete-btn">
                     Delete Recipient
                 </button>
             </form>
+        </div>
 
-            <a href="/recipients" class="dd-btn">
-                Back to Recipients
-            </a>
-
+        <div class="detail-back">
+            <a href="/recipients">← Back to My Recipients</a>
         </div>
 
     </section>
