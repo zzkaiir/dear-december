@@ -9,11 +9,15 @@
 
         <h1>My Collections</h1>
 
+        <p>✧ Little collections of Christmas dreams ✧</p>
+    </section>
+    <div class="line">
+        <h2><%= collections.length %> <%= collections.length === 1 ? 'Collection' : 'Collections' %></h2>
         <a class="dd-btn" href="/collections/new">
             + New Collection
         </a>
 
-    </section>
+    </div>
 
     <% if (collections.length === 0) { %>
 
@@ -24,18 +28,18 @@
 
     <% } %>
 
-    <div class="cards">
+    <div class="collection-grid">
 
         <% for (const item of collections) { %>
 
-            <a class="card note"
+            <a class="card note collection-card"
                href="/collections/<%= item._id %>">
 
                 <h2><%= item.title %></h2>
 
                 <p><%= item.description %></p>
 
-                Open collection →
+                <span class="collection-link">Open collection →</span>
 
             </a>
 

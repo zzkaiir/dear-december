@@ -3,23 +3,25 @@ const mongoose = require('mongoose');
 const Recipient = require('../models/Recipient');
 
 // Get all recipients
-const getAllRecipients = async (req, res) => {
+const getAllRecipients = async (req, res, next) => {
     try {
         const recipients = await Recipient.find().sort({ name: 1 });
         res.status(200).render('recipients/index', { recipients });
     } catch (error) {
-        console.error(error);
-        res.status(500).send('Error loading recipients');
+        next(error);
     }
 };
 
 // Open Add Recipient form
 const getNewRecipientForm = (req, res) => {
-    res.render('recipients/new');
+    res.render('recipients/new', {
+        error: null,
+        recipient: { name: '' }
+    });
 };
 
 // Get one recipient
-const getRecipientById = async (req, res) => {
+const getRecipientById = async (req, res, next) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
             return res.status(404).render('404');
@@ -33,13 +35,12 @@ const getRecipientById = async (req, res) => {
 
         res.status(200).render('recipients/show', { recipient });
     } catch (error) {
-        console.error(error);
-        res.status(500).send('Error loading recipient');
+        next(error);
     }
 };
 
 // Open Edit Recipient form
-const getEditRecipientForm = async (req, res) => {
+const getEditRecipientForm = async (req, res, next) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
             return res.status(404).render('404');
@@ -51,40 +52,60 @@ const getEditRecipientForm = async (req, res) => {
             return res.status(404).render('404');
         }
 
-        res.render('recipients/edit', { recipient });
+        res.render('recipients/edit', {
+            recipient,
+            error: null
+        });
     } catch (error) {
-        console.error(error);
-        res.status(500).send('Error loading edit form');
+        next(error);
     }
 };
 
 // Create a recipient
-const createRecipient = async (req, res) => {
+const createRecipient = async (req, res, next) => {
+    const name = typeof req.body.name === 'string'
+        ? req.body.name.trim()
+        : '';
+
     try {
-        const { name } = req.body;
-
         await Recipient.create({ name });
-
         res.redirect('/recipients');
     } catch (error) {
-        console.error(error);
-        res.status(400).send('Error creating recipient');
+        if (error.name === 'ValidationError') {
+            return res.status(400).render('recipients/new', {
+                error: Object.values(error.errors)
+                    .map(item => item.message)
+                    .join(', '),
+                recipient: { name }
+            });
+        }
+
+        if (error.code === 11000) {
+            return res.status(400).render('recipients/new', {
+                error: 'A recipient with this name already exists.',
+                recipient: { name }
+            });
+        }
+
+        next(error);
     }
 };
 
 // Update a recipient
-const updateRecipient = async (req, res) => {
+const updateRecipient = async (req, res, next) => {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+        return res.status(404).render('404');
+    }
+
+    const name = typeof req.body.name === 'string'
+        ? req.body.name.trim()
+        : '';
+
     try {
-        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-            return res.status(404).render('404');
-        }
-
-        const { name } = req.body;
-
         const recipient = await Recipient.findByIdAndUpdate(
             req.params.id,
             { name },
-            { returnDocument: 'after', runValidators: true }
+            { new: true, runValidators: true }
         );
 
         if (!recipient) {
@@ -93,12 +114,26 @@ const updateRecipient = async (req, res) => {
 
         res.redirect('/recipients');
     } catch (error) {
-        console.error(error);
-        res.status(400).send('Error updating recipient');
+        if (error.name === 'ValidationError' || error.code === 11000) {
+            return res.status(400).render('recipients/edit', {
+                error: error.code === 11000
+                    ? 'A recipient with this name already exists.'
+                    : Object.values(error.errors)
+                        .map(item => item.message)
+                        .join(', '),
+                recipient: {
+                    _id: req.params.id,
+                    name
+                }
+            });
+        }
+
+        next(error);
     }
 };
+
 // Delete a recipient
-const deleteRecipient = async (req, res) => {
+const deleteRecipient = async (req, res, next) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
             return res.status(404).render('404');
@@ -112,8 +147,7 @@ const deleteRecipient = async (req, res) => {
 
         res.redirect('/recipients');
     } catch (error) {
-        console.error(error);
-        res.status(500).send('Error deleting recipient');
+        next(error);
     }
 };
 

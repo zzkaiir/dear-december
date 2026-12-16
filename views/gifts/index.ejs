@@ -202,20 +202,7 @@
 
                 <a class="card" href="/gifts/<%= gift._id %>">
 
-                    <div class="photo">
-
-                        <% if (gift.imagePath || gift.imageUrl) { %>
-
-                            <img
-                                src="<%= gift.imagePath || gift.imageUrl %>"
-                                alt="<%= gift.title %>"
-                                referrerpolicy="no-referrer"
-                                onerror="this.remove()"
-                            >
-
-                        <% } %>
-
-                    </div>
+                    <%- include('photo', { gift }) %>
 
                     <div class="caption">
 

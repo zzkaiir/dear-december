@@ -1,0 +1,17 @@
+<%
+    const defaults = {
+        'Luxury Perfume': '/images/wishes/perfume.png',
+        'Leather Wallet': '/images/gifts/wallet.png',
+        'Cozy Winter Scarf': '/images/wishes/scarf.png',
+        'Wireless Headphones': '/images/wishes/headphones.png',
+        'Skincare Gift Set': '/images/gifts/skincare.png'
+    };
+    const fallback = Object.hasOwn(defaults, gift.title) ? defaults[gift.title] : '';
+    const photo = gift.imagePath || gift.imageUrl || fallback;
+%>
+<div class="photo">
+    <% if (photo) { %>
+        <img src="<%= photo %>" alt="<%= gift.title %>"
+             referrerpolicy="no-referrer" onerror="this.remove()">
+    <% } %>
+</div>

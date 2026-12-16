@@ -20,6 +20,7 @@ const validateGift = async (title, price, status, recipient, imageUrl) => {
     if (
         price === '' ||
         price === undefined ||
+        price === null ||
         !Number.isFinite(Number(price)) ||
         Number(price) < 0
     ) {
@@ -34,7 +35,9 @@ const validateGift = async (title, price, status, recipient, imageUrl) => {
         if (!mongoose.Types.ObjectId.isValid(recipient)) {
             errors.push('Invalid recipient selected.');
         } else {
-            const recipientExists = await Recipient.findById(recipient);
+            const recipientExists = await Recipient.exists({
+                _id: recipient
+            });
 
             if (!recipientExists) {
                 errors.push('Selected recipient does not exist.');
@@ -42,7 +45,7 @@ const validateGift = async (title, price, status, recipient, imageUrl) => {
         }
     }
 
-    if (imageUrl && imageUrl.trim()) {
+    if (imageUrl && typeof imageUrl === 'string' && imageUrl.trim()) {
         try {
             const url = new URL(imageUrl.trim());
 
@@ -58,10 +61,13 @@ const validateGift = async (title, price, status, recipient, imageUrl) => {
 };
 
 // Get all gifts and calculate budget information
-const getAllGifts = async (req, res) => {
+const getAllGifts = async (req, res, next) => {
     try {
         const limit = 8;
-        const requestedPage = Math.max(1, parseInt(req.query.page, 10) || 1);
+        const parsedPage = parseInt(req.query.page, 10);
+        const requestedPage = Number.isFinite(parsedPage)
+            ? Math.max(1, parsedPage)
+            : 1;
 
         const totalGifts = await Gift.countDocuments();
         const totalPages = Math.max(1, Math.ceil(totalGifts / limit));
@@ -97,7 +103,7 @@ const getAllGifts = async (req, res) => {
             ? (totalExpenses / budget.total) * 100
             : 0;
 
-        res.status(200).render('gifts/index', {
+        return res.status(200).render('gifts/index', {
             gifts,
             totalGifts,
             currentPage,
@@ -110,20 +116,19 @@ const getAllGifts = async (req, res) => {
             budgetError: req.query.budgetError || null,
             budgetInput: req.query.budgetInput ?? null,
 
-            result: req.converterData?.result || null,
+            result: req.converterData?.result ?? null,
             error: req.converterData?.error || null,
-            amount: req.converterData?.amount || '',
+            amount: req.converterData?.amount ?? '',
             from: req.converterData?.from || 'USD',
             to: req.converterData?.to || 'KZT'
         });
     } catch (error) {
-        console.error(error);
-        res.status(500).send('Error loading gifts');
+        return next(error);
     }
 };
 
-// Convert currency on Gift Planner page
-const convertGiftCurrency = async (req, res) => {
+// Convert currency inside Gift Planner
+const convertGiftCurrency = async (req, res, next) => {
     const { amount, from, to } = req.body;
 
     req.converterData = {
@@ -144,47 +149,46 @@ const convertGiftCurrency = async (req, res) => {
         req.converterData.error = error.message;
     }
 
-    return getAllGifts(req, res);
+    return getAllGifts(req, res, next);
 };
 
 // Open Add Gift form
-const getNewGiftForm = async (req, res) => {
+const getNewGiftForm = async (req, res, next) => {
     try {
         const recipients = await Recipient.find().sort({ name: 1 });
 
-        res.render('gifts/new', {
+        return res.render('gifts/new', {
             recipients,
             gift: {},
             errors: []
         });
     } catch (error) {
-        console.error(error);
-        res.status(500).send('Error loading gift form');
+        return next(error);
     }
 };
 
 // Get one gift
-const getGiftById = async (req, res) => {
+const getGiftById = async (req, res, next) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
             return res.status(404).render('404');
         }
 
-        const gift = await Gift.findById(req.params.id).populate('recipient');
+        const gift = await Gift.findById(req.params.id)
+            .populate('recipient');
 
         if (!gift) {
             return res.status(404).render('404');
         }
 
-        res.status(200).render('gifts/show', { gift });
+        return res.status(200).render('gifts/show', { gift });
     } catch (error) {
-        console.error(error);
-        res.status(500).send('Error loading gift');
+        return next(error);
     }
 };
 
 // Open Edit Gift form
-const getEditGiftForm = async (req, res) => {
+const getEditGiftForm = async (req, res, next) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
             return res.status(404).render('404');
@@ -198,24 +202,27 @@ const getEditGiftForm = async (req, res) => {
 
         const recipients = await Recipient.find().sort({ name: 1 });
 
-        res.render('gifts/edit', {
+        return res.render('gifts/edit', {
             gift,
             recipients,
             errors: []
         });
     } catch (error) {
-        console.error(error);
-        res.status(500).send('Error loading edit form');
+        return next(error);
     }
 };
 
 // Create a gift
-const createGift = async (req, res) => {
+const createGift = async (req, res, next) => {
     const { title, price, status, recipient, imageUrl } = req.body;
 
     try {
         const errors = await validateGift(
-            title, price, status, recipient, imageUrl
+            title,
+            price,
+            status,
+            recipient,
+            imageUrl
         );
 
         if (req.imageError) {
@@ -245,23 +252,36 @@ const createGift = async (req, res) => {
             imageUrl: req.file ? '' : (imageUrl || '').trim()
         });
 
-        res.redirect('/gifts');
+        return res.redirect('/gifts');
     } catch (error) {
-        console.error(error);
-        res.status(500).send('Error creating gift');
+        if (error.name === 'ValidationError') {
+            try {
+                const recipients = await Recipient.find()
+                    .sort({ name: 1 });
+
+                return res.status(400).render('gifts/new', {
+                    recipients,
+                    gift: req.body,
+                    errors: Object.values(error.errors)
+                        .map(item => item.message)
+                });
+            } catch (databaseError) {
+                return next(databaseError);
+            }
+        }
+
+        return next(error);
     }
 };
 
 // Update a gift
-const updateGift = async (req, res) => {
-    let gift;
-
+const updateGift = async (req, res, next) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
             return res.status(404).render('404');
         }
 
-        gift = await Gift.findById(req.params.id);
+        const gift = await Gift.findById(req.params.id);
 
         if (!gift) {
             return res.status(404).render('404');
@@ -270,21 +290,25 @@ const updateGift = async (req, res) => {
         const { title, price, status, recipient, imageUrl } = req.body;
 
         const errors = await validateGift(
-            title, price, status, recipient, imageUrl
+            title,
+            price,
+            status,
+            recipient,
+            imageUrl
         );
 
         if (req.imageError) {
             errors.push(req.imageError);
         }
 
+        const formGift = {
+            ...gift.toObject(),
+            ...req.body,
+            _id: gift._id
+        };
+
         if (errors.length > 0) {
             const recipients = await Recipient.find().sort({ name: 1 });
-
-            const formGift = {
-                ...gift.toObject(),
-                ...req.body,
-                _id: gift._id
-            };
 
             return res.status(400).render('gifts/edit', {
                 gift: formGift,
@@ -301,22 +325,37 @@ const updateGift = async (req, res) => {
         if (req.file) {
             gift.imagePath = '/uploads/' + req.file.filename;
             gift.imageUrl = '';
-        } else if (imageUrl && imageUrl.trim()) {
+        } else if (typeof imageUrl === 'string' && imageUrl.trim()) {
             gift.imageUrl = imageUrl.trim();
             gift.imagePath = '';
         }
 
-        await gift.save();
+        try {
+            await gift.save();
+        } catch (error) {
+            if (error.name === 'ValidationError') {
+                const recipients = await Recipient.find()
+                    .sort({ name: 1 });
 
-        res.redirect('/gifts');
+                return res.status(400).render('gifts/edit', {
+                    gift: formGift,
+                    recipients,
+                    errors: Object.values(error.errors)
+                        .map(item => item.message)
+                });
+            }
+
+            throw error;
+        }
+
+        return res.redirect('/gifts');
     } catch (error) {
-        console.error(error);
-        res.status(500).send('Error updating gift');
+        return next(error);
     }
 };
 
 // Delete a gift
-const deleteGift = async (req, res) => {
+const deleteGift = async (req, res, next) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
             return res.status(404).render('404');
@@ -328,10 +367,9 @@ const deleteGift = async (req, res) => {
             return res.status(404).render('404');
         }
 
-        res.redirect('/gifts');
+        return res.redirect('/gifts');
     } catch (error) {
-        console.error(error);
-        res.status(500).send('Error deleting gift');
+        return next(error);
     }
 };
 

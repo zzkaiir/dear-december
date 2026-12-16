@@ -850,5 +850,110 @@ body {
 }
 
 .dd .budget-warning p {
-    margin: 6px 0 0;
+    margin: 6px 0 0;}
+/* Currency Converter */
+
+.dd .converter {
+    max-width: 620px;
+    margin: 0 auto 40px;
+}
+
+.dd .converter h2 {
+    text-align: center;
+    margin: 0;
+}
+
+.dd .conversion-result {
+    text-align: center;
+    background: var(--blush);
+    border-radius: 14px;
+    padding: 20px;
+    overflow-wrap: anywhere;
+}
+
+.dd .conversion-result h2 {
+    margin: 12px 0;
+}
+
+.dd .conversion-result small {
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-weight: bold;
+}
+
+.dd .conversion-result p {
+    margin: 0;
+}
+
+/* Consistent dropdown height */
+
+.dd select {
+    height: 44px;
+}
+/* Collections page */
+
+.dd .collection-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin: 24px 0 60px;
+}
+
+.dd .collection-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-height: 280px;
+    padding: 110px 24px 28px;
+    overflow-wrap: anywhere;
+}
+
+.dd .collection-card h2 {
+    margin: 10px 0;
+    font-size: 26px;
+}
+
+.dd .collection-card p {
+    margin: 8px 0 24px;
+    line-height: 1.6;
+}
+
+.dd .collection-link {
+    margin-top: auto;
+    font-style: italic;
+    font-weight: bold;
+}
+
+.dd .collection-grid .collection-card:hover {
+    background-color: #fce2df;
+}
+
+.dd .collection-card:nth-child(3n+2) {
+    background-color: #fff0d9;
+}
+
+.dd .collection-card:nth-child(3n+3) {
+    background-color: #f3ede3;
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+
+    .dd .collection-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+    .dd .collection-grid {
+        grid-template-columns: 1fr;
+    }
+
 }

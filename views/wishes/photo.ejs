@@ -1,14 +1,30 @@
+<%
+    // Default photos for the sample wishes
+    const photos = {
+        'Dior Miss Dior Perfume': 'perfume.png',
+        'Cherry Red Scarf': 'scarf.png',
+        'Christmas Candle': 'candle.png',
+        'AirPods Max': 'headphones.png',
+        'Rhode Lip Treatment': 'lip.png',
+        'Gold Heart Necklace': 'necklace.png',
+        'Little Women': 'book.png',
+        'Cream Knit Sweater': 'sweater.png',
+        'Pink Cozy Blanket': 'blanket.png',
+        'Fujifilm Instax Mini': 'camera.png',
+        'Velvet Hair Bow': 'bow.png',
+        'Christmas Snow Globe': 'globe.png'
+    };
+
+    let image = wish.imagePath || wish.imageUrl;
+
+    if (!image && Object.hasOwn(photos, wish.title)) {
+        image = '/images/wishes/' + photos[wish.title];
+    }
+%>
+
 <div class="photo">
-
-    <% if (wish.imagePath || wish.imageUrl) { %>
-
-        <img
-            src="<%= wish.imagePath || wish.imageUrl %>"
-            alt="<%= wish.title %>"
-            referrerpolicy="no-referrer"
-            onerror="this.remove()"
-        >
-
+    <% if (image) { %>
+        <img src="<%= image %>" alt="<%= wish.title %>"
+             referrerpolicy="no-referrer" onerror="this.remove()">
     <% } %>
-
 </div>

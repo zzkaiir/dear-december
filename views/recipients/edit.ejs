@@ -23,12 +23,18 @@
             <h2>Make an update</h2>
         </div>
 
+        <% if (error) { %>
+            <div class="error-message" role="alert">
+                <%= error %>
+            </div>
+        <% } %>
+
         <label>
             Recipient Name
             <input
                 type="text"
                 name="name"
-                value="<%= recipient.name %>"
+                value="<%= recipient.name || '' %>"
                 minlength="2"
                 maxlength="50"
                 required

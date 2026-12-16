@@ -1,7 +1,7 @@
 
 <%- include('../partials/header', {
     title: 'Add Recipient',
-    active: 'gifts'
+    active: 'recipients'
 }) %>
 
 <main class="dd narrow">
@@ -13,12 +13,19 @@
 
     <form action="/recipients" method="POST" class="paper">
 
+        <% if (error) { %>
+            <div class="error-message" role="alert">
+                <%= error %>
+            </div>
+        <% } %>
+
         <label>
             Recipient Name
             <input
                 type="text"
                 name="name"
                 placeholder="Enter recipient's name"
+                value="<%= recipient.name || '' %>"
                 minlength="2"
                 maxlength="50"
                 required
@@ -26,13 +33,11 @@
         </label>
 
         <div class="actions">
-
             <button type="submit" class="dd-btn">
                 Save Recipient
             </button>
 
             <a href="/recipients">Cancel</a>
-
         </div>
 
     </form>
