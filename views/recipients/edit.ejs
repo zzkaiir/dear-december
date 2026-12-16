@@ -12,10 +12,16 @@
         <p>Update the details of your recipient.</p>
     </section>
 
+    <%- include('../partials/errors', {
+        errors: error ? [error] : []
+    }) %>
+
     <form
         action="/recipients/<%= recipient._id %>/edit"
         method="POST"
         class="paper recipient-edit"
+        novalidate
+        id="recipientForm"
     >
 
         <div class="edit-heading">
@@ -23,23 +29,20 @@
             <h2>Make an update</h2>
         </div>
 
-        <% if (error) { %>
-            <div class="error-message" role="alert">
-                <%= error %>
-            </div>
-        <% } %>
-
         <label>
             Recipient Name
             <input
                 type="text"
                 name="name"
+                id="recipientName"
                 value="<%= recipient.name || '' %>"
                 minlength="2"
                 maxlength="50"
                 required
             >
         </label>
+
+        <div id="nameError" class="dd-errors" hidden></div>
 
         <div class="actions">
 
@@ -56,5 +59,36 @@
     </form>
 
 </main>
+
+<script>
+    const form = document.getElementById('recipientForm');
+    const nameInput = document.getElementById('recipientName');
+    const nameError = document.getElementById('nameError');
+
+    form.addEventListener('submit', function (event) {
+        const name = nameInput.value.trim();
+        let errorMessage = '';
+
+        if (name.length === 0) {
+            errorMessage = 'Please enter the recipient’s name.';
+        } else if (name.length < 2) {
+            errorMessage = 'Name must be at least 2 characters long.';
+        } else if (name.length > 50) {
+            errorMessage = 'Name cannot exceed 50 characters.';
+        }
+
+        if (errorMessage) {
+            event.preventDefault();
+            nameError.textContent = errorMessage;
+            nameError.hidden = false;
+            nameInput.focus();
+        }
+    });
+
+    nameInput.addEventListener('input', function () {
+        nameError.textContent = '';
+        nameError.hidden = true;
+    });
+</script>
 
 <%- include('../partials/footer') %>

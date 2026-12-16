@@ -957,3 +957,33 @@ body {
     }
 
 }
+
+/* Remove existing wish image */
+
+.dd .remove-image {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    margin-top: -5px;
+    background: #fff0eb;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--wine);
+    font: 14px Arial, sans-serif;
+    cursor: pointer;
+}
+
+.dd .remove-image input {
+    width: 17px;
+    height: 17px;
+    min-height: auto;
+    margin: 0;
+    accent-color: var(--wine);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.dd .remove-image span {
+    line-height: 1.5;
+}

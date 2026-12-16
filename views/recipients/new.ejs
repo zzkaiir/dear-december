@@ -11,19 +11,18 @@
         <p>Who are you preparing Christmas gifts for?</p>
     </section>
 
-    <form action="/recipients" method="POST" class="paper">
+    <%- include('../partials/errors', {
+        errors: error ? [error] : []
+    }) %>
 
-        <% if (error) { %>
-            <div class="error-message" role="alert">
-                <%= error %>
-            </div>
-        <% } %>
+    <form action="/recipients" method="POST" class="paper" novalidate id="recipientForm">
 
         <label>
             Recipient Name
             <input
                 type="text"
                 name="name"
+                id="recipientName"
                 placeholder="Enter recipient's name"
                 value="<%= recipient.name || '' %>"
                 minlength="2"
@@ -31,6 +30,8 @@
                 required
             >
         </label>
+
+        <div id="nameError" class="dd-errors" hidden></div>
 
         <div class="actions">
             <button type="submit" class="dd-btn">
@@ -43,5 +44,36 @@
     </form>
 
 </main>
+
+<script>
+    const form = document.getElementById('recipientForm');
+    const nameInput = document.getElementById('recipientName');
+    const nameError = document.getElementById('nameError');
+
+    form.addEventListener('submit', function (event) {
+        const name = nameInput.value.trim();
+        let errorMessage = '';
+
+        if (name.length === 0) {
+            errorMessage = 'Please enter the recipient’s name.';
+        } else if (name.length < 2) {
+            errorMessage = 'Name must be at least 2 characters long.';
+        } else if (name.length > 50) {
+            errorMessage = 'Name cannot exceed 50 characters.';
+        }
+
+        if (errorMessage) {
+            event.preventDefault();
+            nameError.textContent = errorMessage;
+            nameError.hidden = false;
+            nameInput.focus();
+        }
+    });
+
+    nameInput.addEventListener('input', function () {
+        nameError.textContent = '';
+        nameError.hidden = true;
+    });
+</script>
 
 <%- include('../partials/footer') %>
